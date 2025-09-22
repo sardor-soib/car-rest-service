@@ -24,6 +24,7 @@ public class Car {
     @Column(name = "mileage", nullable = false)
     private Integer mileage;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
     private CarType type;
 
