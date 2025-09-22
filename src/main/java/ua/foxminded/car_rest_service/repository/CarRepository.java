@@ -21,6 +21,6 @@ public interface CarRepository extends JpaRepository<Car, Long> {
                             @Param("model") String model,
                             @Param("minYear") Integer minYear,
                             @Param("maxYear") Integer maxYear,
-                            @Param("type") String type,
+                            @Param("type") CarType type,
                             Pageable pageable);
 }
