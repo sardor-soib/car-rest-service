@@ -1,10 +1,10 @@
 package ua.foxminded.car_rest_service.rest.dto;
 
 public record ModelDTO(
-    Long id,
-    String name,
-    String year,
-    Long manufacturerId
+        Long id,
+        String name,
+        String year,
+        Long manufacturerId
 ) {
 
     public static ModelDTO.Builder builder() {

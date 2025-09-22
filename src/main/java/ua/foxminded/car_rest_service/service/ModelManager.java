@@ -1,18 +1,18 @@
 package ua.foxminded.car_rest_service.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import ua.foxminded.car_rest_service.rest.dto.ModelDTO;
-
-import java.util.List;
 
 public interface ModelManager {
 
-    void addModel(ModelDTO modelDTO);
+    ModelDTO createModel(ModelDTO modelDTO);
 
-    ModelDTO findById(Long id);
+    ModelDTO findByName(String name);
 
-    List<ModelDTO> findAll();
+    Page<ModelDTO> findAll(Pageable pageable);
 
-    void updateModel(ModelDTO modelDTO);
+    ModelDTO updateModel(ModelDTO modelDTO);
 
-    void deleteById(Long id);
+    void deleteByName(String name);
 }

@@ -1,18 +1,18 @@
 package ua.foxminded.car_rest_service.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import ua.foxminded.car_rest_service.rest.dto.ManufacturerDTO;
-
-import java.util.List;
 
 public interface ManufacturerManager {
 
-    void addManufacturer(ManufacturerDTO manufacturerDTO);
+    ManufacturerDTO createManufacturer(ManufacturerDTO manufacturerDTO);
 
-    ManufacturerDTO findById(Long id);
+    ManufacturerDTO findByName(String name);
 
-    List<ManufacturerDTO> findAll();
+    Page<ManufacturerDTO> findAll(Pageable pageable);
 
-    void updateManufacturer(ManufacturerDTO manufacturerDTO);
+    ManufacturerDTO updateManufacturer(ManufacturerDTO manufacturerDTO);
 
-    void deleteById(Long id);
+    void deleteByName(String name);
 }

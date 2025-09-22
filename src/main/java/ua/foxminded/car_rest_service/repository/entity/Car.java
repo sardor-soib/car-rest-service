@@ -15,8 +15,8 @@ public class Car {
     @Column(name = "serial", nullable = false, unique = true)
     private String serial;
 
-    @Column(name = "year", nullable = false)
-    private String year;
+    @Column(name = "car_year", nullable = false)
+    private Integer year;
 
     @Column(name = "color", nullable = false)
     private String color;
@@ -31,10 +31,14 @@ public class Car {
     @JoinColumn(name = "model_id", nullable = false)
     private Model model;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "manufacturer_id", nullable = false)
+    private Manufacturer manufacturer;
+
     protected Car() {
     }
 
-    public Car(Long id, String serial, String year, String color, Integer mileage, CarType type, Model model) {
+    public Car(Long id, String serial, Integer year, String color, Integer mileage, CarType type, Model model) {
         this.id = id;
         this.serial = serial;
         this.year = year;
@@ -42,6 +46,7 @@ public class Car {
         this.mileage = mileage;
         this.type = type;
         this.model = model;
+        this.manufacturer = model.getManufacturer();
     }
 
     public Long getId() {
@@ -60,11 +65,11 @@ public class Car {
         this.serial = serial;
     }
 
-    public String getYear() {
+    public Integer getYear() {
         return year;
     }
 
-    public void setYear(String year) {
+    public void setYear(Integer year) {
         this.year = year;
     }
 
@@ -98,5 +103,13 @@ public class Car {
 
     public void setModel(Model model) {
         this.model = model;
+    }
+
+    public Manufacturer getManufacturer() {
+        return manufacturer;
+    }
+
+    public void setManufacturer(Manufacturer manufacturer) {
+        this.manufacturer = manufacturer;
     }
 }

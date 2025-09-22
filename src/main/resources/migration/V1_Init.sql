@@ -6,15 +6,16 @@ SET search_path TO car_rest_service;
 
 -- Manufacturers table
 CREATE TABLE IF NOT EXISTS manufacturers (
-    manufacturer_id BIGSERIAL PRIMARY KEY,
-    manufacturer_name VARCHAR(50) NOT NULL UNIQUE,
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE,
     country VARCHAR(50) NOT NULL
 );
 
 -- Models table
 CREATE TABLE IF NOT EXISTS models (
-    model_id BIGSERIAL PRIMARY KEY,
-    model_name VARCHAR(50) NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    model_year INT NOT NULL,
     manufacturer_id BIGINT NOT NULL,
     CONSTRAINT fk_models_manufacturer
         FOREIGN KEY (manufacturer_id) REFERENCES manufacturers(manufacturer_id) ON DELETE CASCADE,
@@ -23,19 +24,24 @@ CREATE TABLE IF NOT EXISTS models (
 
 -- Cars table
 CREATE TABLE IF NOT EXISTS cars (
-    car_id BIGSERIAL PRIMARY KEY,
-    license_plate VARCHAR(20) NOT NULL UNIQUE,
+    id BIGSERIAL PRIMARY KEY,
+    serial VARCHAR(20) NOT NULL UNIQUE,
     color VARCHAR(30) NOT NULL,
-    year INT NOT NULL,
+    mileage INT NOT NULL,
+    type VARCHAR(20) NOT NULL, -- Discriminator
+    car_year INT NOT NULL,
     model_id BIGINT NOT NULL,
+    manufacturer_id BIGINT NOT NULL,
     CONSTRAINT fk_cars_model
-        FOREIGN KEY (model_id) REFERENCES models(model_id) ON DELETE CASCADE
+        FOREIGN KEY (model_id) REFERENCES models(model_id) ON DELETE CASCADE,
+    CONSTRAINT fk_cars_manufacturer
+        FOREIGN KEY (manufacturer_id) REFERENCES manufacturers(manufacturer_id) ON DELETE CASCADE
 );
 
 -- Users table
 CREATE TABLE IF NOT EXISTS users (
     user_id BIGSERIAL PRIMARY KEY,
-    role VARCHAR(20), -- Discriminator: 'ADMIN', 'TEACHER', 'STUDENT'
+    role VARCHAR(20), -- Discriminator: 'ADMIN', 'USER'
     username VARCHAR(255) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
 );

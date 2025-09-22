@@ -2,9 +2,9 @@ package ua.foxminded.car_rest_service.rest.dto;
 
 
 public record ManufacturerDTO(
-    Long id,
-    String name,
-    String country
+        Long id,
+        String name,
+        String country
 ) {
 
     public static ManufacturerDTO.Builder builder() {

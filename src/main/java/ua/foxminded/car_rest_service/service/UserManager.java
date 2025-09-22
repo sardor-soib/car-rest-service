@@ -1,20 +1,20 @@
 package ua.foxminded.car_rest_service.service;
 
-import ua.foxminded.car_rest_service.rest.dto.UserDto;
+import ua.foxminded.car_rest_service.rest.dto.UserDTO;
 
 import java.util.List;
 
 public interface UserManager {
 
-    void addUser(UserDto userDto);
+    void addUser(UserDTO userDto);
 
-    UserDto findById(Long id);
+    UserDTO findById(Long id);
 
-    UserDto findByUsername(String username);
+    UserDTO findByUsername(String username);
 
-    List<UserDto> findAll();
+    List<UserDTO> findAll();
 
-    void updateUser(UserDto userDto);
+    void updateUser(UserDTO userDto);
 
     void deleteById(Long id);
 }

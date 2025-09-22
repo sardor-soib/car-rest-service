@@ -1,18 +1,17 @@
 package ua.foxminded.car_rest_service.service;
 
-import ua.foxminded.car_rest_service.rest.dto.CarDto;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import ua.foxminded.car_rest_service.rest.dto.CarDTO;
 
 public interface CarManager {
 
-    void addCar(CarDto carDto);
+    CarDTO createCar(CarDTO carDTO);
 
-    CarDto findById(Long id);
+    Page<CarDTO> searchCars(String manufacturer, String model, Integer minYear, Integer maxYear,
+                            String type, Pageable pageable);
 
-    List<CarDto> findAll();
-
-    void updateCar(CarDto carDto);
+    CarDTO updateCar(CarDTO carDto);
 
     void deleteById(Long id);
 }

@@ -1,14 +1,14 @@
 package ua.foxminded.car_rest_service.rest.dto;
 
-public record UserDto(
+public record UserDTO(
         Long id,
         String username,
         String password,
         String role
 ) {
 
-    public static UserDto.Builder builder() {
-        return new UserDto.Builder();
+    public static UserDTO.Builder builder() {
+        return new UserDTO.Builder();
     }
 
     public static class Builder {
@@ -17,28 +17,28 @@ public record UserDto(
         private String password;
         private String role;
 
-        public UserDto.Builder id(Long id) {
+        public UserDTO.Builder id(Long id) {
             this.id = id;
             return this;
         }
 
-        public UserDto.Builder username(String username) {
+        public UserDTO.Builder username(String username) {
             this.username = username;
             return this;
         }
 
-        public UserDto.Builder password(String password) {
+        public UserDTO.Builder password(String password) {
             this.password = password;
             return this;
         }
 
-        public UserDto.Builder role(String role) {
+        public UserDTO.Builder role(String role) {
             this.role = role;
             return this;
         }
 
-        public UserDto build() {
-            return new UserDto(id, username, password, role);
+        public UserDTO build() {
+            return new UserDTO(id, username, password, role);
         }
     }
 }

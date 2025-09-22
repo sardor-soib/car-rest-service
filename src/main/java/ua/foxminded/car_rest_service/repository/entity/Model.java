@@ -13,7 +13,7 @@ public class Model {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name = "year", nullable = false)
+    @Column(name = "model_year", nullable = false)
     private String year;
 
     @ManyToOne(fetch = FetchType.LAZY)
