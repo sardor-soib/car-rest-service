@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 import ua.foxminded.car_rest_service.repository.CarRepository;
 import ua.foxminded.car_rest_service.repository.entity.Car;
 import ua.foxminded.car_rest_service.rest.dto.CarDTO;
@@ -14,6 +15,7 @@ import ua.foxminded.car_rest_service.service.CarManager;
 import ua.foxminded.car_rest_service.service.mapper.CarMapper;
 
 @Service
+@Validated
 public class CarService implements CarManager {
 
     private static final Logger log = LoggerFactory.getLogger(CarService.class);
@@ -38,17 +40,18 @@ public class CarService implements CarManager {
 
     @Override
     public CarDTO createCar(@NotNull CarDTO carDTO) {
-
         log.info("Creating car: {}", carDTO);
         Car car = carMapper.toEntity(carDTO);
         return carMapper.toDTO(carRepository.save(car));
     }
 
     @Override
-    public CarDTO updateCar(@NotNull CarDTO carDto) {
-        log.info("Updating car: {}", carDto);
-        Car car = carMapper.toEntity(carDto);
-        return carMapper.toDTO(carRepository.save(car));
+    public CarDTO updateCar(@NotNull Long id, @NotNull CarDTO carDto) {
+        log.info("Updating car with id: {}", id);
+        carRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Car not found"));
+        Car carToUpdate = carMapper.toEntity(carDto);
+        carToUpdate.setId(id);
+        return carMapper.toDTO(carRepository.save(carToUpdate));
     }
 
     @Override

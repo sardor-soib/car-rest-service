@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 import ua.foxminded.car_rest_service.repository.ModelRepository;
 import ua.foxminded.car_rest_service.repository.entity.Model;
 import ua.foxminded.car_rest_service.rest.dto.ModelDTO;
@@ -14,6 +15,7 @@ import ua.foxminded.car_rest_service.service.mapper.ModelMapper;
 
 
 @Service
+@Validated
 public class ModelService implements ModelManager {
 
     private static final Logger log = LoggerFactory.getLogger(ModelService.class);

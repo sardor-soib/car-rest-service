@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 import ua.foxminded.car_rest_service.repository.ManufacturerRepository;
 import ua.foxminded.car_rest_service.repository.entity.Manufacturer;
 import ua.foxminded.car_rest_service.rest.dto.ManufacturerDTO;
@@ -13,6 +14,7 @@ import ua.foxminded.car_rest_service.service.ManufacturerManager;
 import ua.foxminded.car_rest_service.service.mapper.ManufacturerMapper;
 
 @Service
+@Validated
 public class ManufacturerService implements ManufacturerManager {
 
     private static final Logger log = LoggerFactory.getLogger(ManufacturerService.class);

@@ -38,7 +38,7 @@ public class CarController {
 
     @PutMapping("/{id}")
     public CarDTO updateCar(@PathVariable Long id, @RequestBody CarDTO carDto) {
-        return carManager.updateCar(carDto);
+        return carManager.updateCar(id, carDto);
     }
 
     @DeleteMapping("/{id}")

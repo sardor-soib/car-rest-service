@@ -16,6 +16,7 @@ import ua.foxminded.car_rest_service.service.CarManager;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -85,7 +86,7 @@ class CarControllerTest {
                 .modelId(4L)
                 .year(2022)
                 .build();
-        when(carManager.updateCar(any(CarDTO.class))).thenReturn(car);
+        when(carManager.updateCar(eq(1L), any(CarDTO.class))).thenReturn(car);
 
         mockMvc.perform(put("/api/v1/cars/1")
                         .contentType(MediaType.APPLICATION_JSON)
