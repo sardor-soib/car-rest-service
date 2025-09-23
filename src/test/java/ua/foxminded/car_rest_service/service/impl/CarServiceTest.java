@@ -53,7 +53,7 @@ class CarServiceTest {
         CarDTO carDTO = new CarDTO(1L, "ABC123", 2020, "Red", 50000, 1L, 1L, "SEDAN");
         Page<CarDTO> carDTOPage = new PageImpl<>(List.of(carDTO), pageable, 1);
 
-        when(carRepository.findByFilters(manufacturerName, modelName, minYear, maxYear, type, pageable)).thenReturn(carPage);
+        when(carRepository.findByFilters(manufacturerName, modelName, minYear, maxYear, CarType.valueOf(type), pageable)).thenReturn(carPage);
         when(carMapper.toDTOPage(carPage)).thenReturn(carDTOPage);
 
         // Act
@@ -64,7 +64,7 @@ class CarServiceTest {
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getContent().get(0).id()).isEqualTo(1L);
 
-        verify(carRepository).findByFilters(manufacturerName, modelName, minYear, maxYear, type, pageable);
+        verify(carRepository).findByFilters(manufacturerName, modelName, minYear, maxYear, CarType.valueOf(type), pageable);
         verify(carMapper).toDTOPage(carPage);
     }
 }
