@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ua.foxminded.car_rest_service.repository.CarRepository;
+import ua.foxminded.car_rest_service.repository.CarType;
 import ua.foxminded.car_rest_service.repository.entity.Car;
 import ua.foxminded.car_rest_service.rest.dto.CarDTO;
 import ua.foxminded.car_rest_service.service.CarManager;
@@ -35,7 +36,7 @@ public class CarService implements CarManager {
         log.info("Searching cars for manufacturer: {}, model: {}, minYear: {}, maxYear: {}, type: {}, pageRequest: {}",
                 manufacturer, model, minYear, maxYear, type, pageable);
 
-        return carMapper.toDTOPage(carRepository.findByFilters(manufacturer, model, minYear, maxYear, type, pageable));
+        return carMapper.toDTOPage(carRepository.findByFilters(manufacturer, model, minYear, maxYear, CarType.valueOf(type), pageable));
     }
 
     @Override
