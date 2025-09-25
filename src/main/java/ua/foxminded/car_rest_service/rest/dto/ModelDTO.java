@@ -3,7 +3,7 @@ package ua.foxminded.car_rest_service.rest.dto;
 public record ModelDTO(
         Long id,
         String name,
-        String year,
+        Integer year,
         Long manufacturerId
 ) {
 
@@ -14,7 +14,7 @@ public record ModelDTO(
     public static class Builder {
         private Long id;
         private String name;
-        private String year;
+        private Integer year;
         private Long manufacturerId;
 
         public ModelDTO.Builder id(Long id) {
@@ -27,7 +27,7 @@ public record ModelDTO(
             return this;
         }
 
-        public ModelDTO.Builder year(String year) {
+        public ModelDTO.Builder year(Integer year) {
             this.year = year;
             return this;
         }

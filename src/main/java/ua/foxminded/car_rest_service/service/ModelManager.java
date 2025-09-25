@@ -7,13 +7,13 @@ import ua.foxminded.car_rest_service.rest.dto.ModelDTO;
 
 public interface ModelManager {
 
-    ModelDTO createModel(@NotNull ModelDTO modelDTO);
+    ModelDTO createModel(@NotNull String manufacturer, @NotNull ModelDTO modelDTO);
 
-    ModelDTO findByName(@NotNull String name);
+    ModelDTO findByName(@NotNull String manufacturer, @NotNull String name);
 
-    Page<ModelDTO> findAll(@NotNull Pageable pageable);
+    Page<ModelDTO> findByManufacturer(@NotNull String manufacturer, @NotNull Pageable pageable);
 
-    ModelDTO updateModel(@NotNull ModelDTO modelDTO);
+    ModelDTO updateModel(@NotNull String manufacturer, @NotNull ModelDTO modelDTO);
 
-    void deleteByName(@NotNull String name);
+    void deleteByName(@NotNull String manufacturer, @NotNull String name);
 }

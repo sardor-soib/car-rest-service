@@ -14,7 +14,7 @@ public class Model {
     private String name;
 
     @Column(name = "model_year", nullable = false)
-    private String year;
+    private Integer year;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "manufacturer_id", nullable = false)
@@ -23,7 +23,7 @@ public class Model {
     protected Model() {
     }
 
-    public Model(Long id, String name, String year, Manufacturer manufacturer) {
+    public Model(Long id, String name, Integer year, Manufacturer manufacturer) {
         this.id = id;
         this.name = name;
         this.year = year;
@@ -46,11 +46,11 @@ public class Model {
         this.name = name;
     }
 
-    public String getYear() {
+    public Integer getYear() {
         return year;
     }
 
-    public void setYear(String year) {
+    public void setYear(Integer year) {
         this.year = year;
     }
 

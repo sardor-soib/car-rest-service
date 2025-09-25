@@ -19,28 +19,27 @@ public class ModelController {
     }
 
     @GetMapping
-    public Page<ModelDTO> getAllModels(@PathVariable String manufacturer, Pageable pageable
-    ) {
-        return modelManager.findAll(pageable);
+    public Page<ModelDTO> getModelsForManufacturer(@PathVariable String manufacturer, Pageable pageable) {
+        return modelManager.findByManufacturer(manufacturer, pageable);
     }
 
     @GetMapping("/{model}")
     public ModelDTO getModel(@PathVariable String manufacturer, @PathVariable String model) {
-        return modelManager.findByName(model);
+        return modelManager.findByName(manufacturer, model);
     }
 
     @PostMapping("/create")
     public ModelDTO createModel(@PathVariable String manufacturer, @RequestBody ModelDTO modelDTO) {
-        return modelManager.createModel(modelDTO);
+        return modelManager.createModel(manufacturer, modelDTO);
     }
 
     @PutMapping("/{model}/update")
     public ModelDTO updateModel(@PathVariable String manufacturer, @PathVariable String model, @RequestBody ModelDTO modelDTO) {
-        return modelManager.updateModel(modelDTO);
+        return modelManager.updateModel(manufacturer, modelDTO);
     }
 
     @DeleteMapping("/{model}/delete")
     public void deleteModel(@PathVariable String manufacturer, @PathVariable String model) {
-        modelManager.deleteByName(model);
+        modelManager.deleteByName(manufacturer, model);
     }
 }

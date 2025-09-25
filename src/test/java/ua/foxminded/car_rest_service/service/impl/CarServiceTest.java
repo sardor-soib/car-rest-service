@@ -46,7 +46,7 @@ class CarServiceTest {
         Pageable pageable = PageRequest.of(0, 10);
 
         Manufacturer toyota = new Manufacturer(1L, "Toyota", "Japan");
-        Model corolla = new Model(1L, "Corolla", "2020", toyota);
+        Model corolla = new Model(1L, "Corolla", 2020, toyota);
         Car car = new Car(1L, "ABC123", 2020, "Red", 50000, CarType.SEDAN, corolla);
         Page<Car> carPage = new PageImpl<>(List.of(car), pageable, 1);
 

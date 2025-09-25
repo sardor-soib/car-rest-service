@@ -17,17 +17,6 @@ services:
       - postgres-data:/var/lib/postgresql/data/pgdata
     networks:
       - postgres
-  pgadmin:
-    image: dpage/pgadmin4:7.2
-    environment:
-      PGADMIN_DEFAULT_EMAIL: "fozilov.sfs@gmail.com"
-      PGADMIN_DEFAULT_PASSWORD: "12345"
-    ports:
-      - "5050:80"
-    volumes:
-      - pgadmin-data:/var/lib/pgadmin
-    networks:
-      - postgres
 
 volumes:
   postgres-data:

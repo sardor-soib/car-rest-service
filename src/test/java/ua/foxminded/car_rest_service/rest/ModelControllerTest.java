@@ -40,7 +40,7 @@ class ModelControllerTest {
                 .name("Corolla")
                 .build();
         Page<ModelDTO> page = new PageImpl<>(List.of(model));
-        when(modelManager.findAll(any(PageRequest.class))).thenReturn(page);
+        when(modelManager.findByManufacturer(any(String.class), any(PageRequest.class))).thenReturn(page);
 
         mockMvc.perform(get("/api/v1/manufacturers/toyota/models")
                         .param("page", "0")
@@ -55,7 +55,7 @@ class ModelControllerTest {
         ModelDTO model = ModelDTO.builder()
                 .name("Camry")
                 .build();
-        when(modelManager.findByName("camry")).thenReturn(model);
+        when(modelManager.findByName("toyota", "camry")).thenReturn(model);
 
         mockMvc.perform(get("/api/v1/manufacturers/toyota/models/camry"))
                 .andExpect(status().isOk())
@@ -67,7 +67,7 @@ class ModelControllerTest {
         ModelDTO model = ModelDTO.builder()
                 .name("Prius")
                 .build();
-        when(modelManager.createModel(any(ModelDTO.class))).thenReturn(model);
+        when(modelManager.createModel(any(String.class), any(ModelDTO.class))).thenReturn(model);
 
         mockMvc.perform(post("/api/v1/manufacturers/toyota/models/create")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -81,7 +81,7 @@ class ModelControllerTest {
         ModelDTO model = ModelDTO.builder()
                 .name("Highlander")
                 .build();
-        when(modelManager.updateModel(any(ModelDTO.class))).thenReturn(model);
+        when(modelManager.updateModel(any(String.class), any(ModelDTO.class))).thenReturn(model);
 
         mockMvc.perform(put("/api/v1/manufacturers/toyota/models/highlander/update")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -96,6 +96,6 @@ class ModelControllerTest {
                         .param("model", "corolla"))
                 .andExpect(status().isOk());
 
-        verify(modelManager).deleteByName("corolla");
+        verify(modelManager).deleteByName("toyota", "corolla");
     }
 }
