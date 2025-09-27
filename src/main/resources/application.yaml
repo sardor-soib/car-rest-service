@@ -43,6 +43,11 @@ spring:
     resources:
       cache:
         period: 0
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: "https://${auth0.domain}/"
 
 logging:
   level:
@@ -59,3 +64,10 @@ logging:
     name: application.log
     max-size: 10MB
     max-history: 5
+server:
+  port: 8080
+
+auth0:
+  domain: "dev-ruik4gzrk5x137ze.eu.auth0.com"
+  audience: "https://localhost:8080/"
+

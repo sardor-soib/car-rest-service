@@ -30,7 +30,6 @@ public class CarController {
         return carManager.searchCars(manufacturer, model, minYear, maxYear, type, pageable);
     }
 
-
     @PostMapping("/create")
     public CarDTO createCar(@RequestBody CarDTO carDto) {
         return carManager.createCar(carDto);

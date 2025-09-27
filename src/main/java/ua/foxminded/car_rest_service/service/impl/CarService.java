@@ -36,7 +36,18 @@ public class CarService implements CarManager {
         log.info("Searching cars for manufacturer: {}, model: {}, minYear: {}, maxYear: {}, type: {}, pageRequest: {}",
                 manufacturer, model, minYear, maxYear, type, pageable);
 
-        return carMapper.toDTOPage(carRepository.findByFilters(manufacturer, model, minYear, maxYear, CarType.valueOf(type), pageable));
+        CarType carType = null;
+
+        if (type != null && !type.isBlank()) {
+            try {
+                carType = CarType.valueOf(type.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                log.error("Invalid car type: {}", type);
+                throw new IllegalArgumentException("Invalid car type: " + type);
+            }
+        }
+
+        return carMapper.toDTOPage(carRepository.findByFilters(manufacturer, model, minYear, maxYear, carType, pageable));
     }
 
     @Override

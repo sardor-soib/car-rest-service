@@ -28,8 +28,8 @@ public class ManufacturerController {
         return manufacturerManager.findByName(manufacturer);
     }
 
-    @PostMapping("/{manufacturer}")
-    public ManufacturerDTO createManufacturer(@PathVariable String manufacturer, @RequestBody ManufacturerDTO manufacturerDTO) {
+    @PostMapping()
+    public ManufacturerDTO createManufacturer(@RequestBody ManufacturerDTO manufacturerDTO) {
         return manufacturerManager.createManufacturer(manufacturerDTO);
     }
 
