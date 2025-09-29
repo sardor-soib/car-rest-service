@@ -1,10 +1,12 @@
 package ua.foxminded.car_rest_service.service.impl;
 
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ua.foxminded.car_rest_service.repository.ManufacturerRepository;
@@ -29,40 +31,62 @@ public class ManufacturerService implements ManufacturerManager {
     }
 
     @Override
-    public ManufacturerDTO createManufacturer(ManufacturerDTO manufacturerDTO) {
+    public boolean exists(@NotNull String name) {
+        return manufacturerRepository.findByNameIgnoreCase(name).isPresent();
+    }
+
+    private void validateManufacturerDTO(@NotNull ManufacturerDTO dto, boolean isCreate) {
+        if (dto.name() == null || dto.name().isBlank()) {
+            throw new IllegalArgumentException("Manufacturer name cannot be empty");
+        }
+        if (dto.country() == null || dto.country().isBlank()) {
+            throw new IllegalArgumentException("Manufacturer country cannot be empty");
+        }
+        if (isCreate && exists(dto.name())) {
+            throw new IllegalArgumentException("Manufacturer with name '" + dto.name() + "' already exists");
+        }
+    }
+
+    @Override
+    public ManufacturerDTO createManufacturer(@NotNull ManufacturerDTO manufacturerDTO) {
         log.info("Creating manufacturer: {}", manufacturerDTO);
+        validateManufacturerDTO(manufacturerDTO, true);
 
         Manufacturer manufacturer = manufacturerMapper.toEntity(manufacturerDTO);
         return manufacturerMapper.toDTO(manufacturerRepository.save(manufacturer));
     }
 
     @Override
-    public ManufacturerDTO findByName(String name) {
+    public ManufacturerDTO findByName(@NotNull String name) {
         log.info("Finding manufacturer by name: {}", name);
-        return manufacturerRepository.findByName(name)
+        return manufacturerRepository.findByNameIgnoreCase(name)
                 .map(manufacturerMapper::toDTO)
-                .orElse(ManufacturerDTO.builder().build());
+                .orElseThrow(() -> new ResourceNotFoundException(String.format("Manufacturer with name %s not found", name)));
 
     }
 
     @Override
-    public Page<ManufacturerDTO> findAll(Pageable pageable) {
+    public Page<ManufacturerDTO> findAll(@NotNull Pageable pageable) {
         log.info("Finding all manufacturers.");
         return manufacturerRepository.findAll(pageable)
                 .map(manufacturerMapper::toDTO);
     }
 
     @Override
-    public ManufacturerDTO updateManufacturer(ManufacturerDTO manufacturerDTO) {
+    public ManufacturerDTO updateManufacturer(@NotNull String name, @NotNull ManufacturerDTO manufacturerDTO) {
         log.info("Updating manufacturer: {}", manufacturerDTO);
+        validateManufacturerDTO(manufacturerDTO, false);
         Manufacturer manufacturer = manufacturerMapper.toEntity(manufacturerDTO);
         return manufacturerMapper.toDTO(manufacturerRepository.save(manufacturer));
     }
 
     @Override
-    public void deleteByName(String name) {
-        log.info("Deleting manufacturer by name: {}", name);
-        manufacturerRepository.findByName(name)
-                .ifPresent(manufacturerRepository::delete);
+    public void deleteByName(@NotNull String manufacturer) {
+        log.info("Deleting manufacturer by name: {}", manufacturer);
+        if (!exists(manufacturer)) {
+            throw new ResourceNotFoundException("Manufacturer with name '" + manufacturer + "' not found");
+        }
+        manufacturerRepository.deleteByNameIgnoreCase(manufacturer);
+        log.info("Manufacturer '{}' was successfully deleted", manufacturer);
     }
 }

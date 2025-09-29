@@ -13,3 +13,10 @@ INSERT INTO cars (id, serial, car_year, color, mileage, type, model_id, manufact
 INSERT INTO cars (id, serial, car_year, color, mileage, type, model_id, manufacturer_id) VALUES (2, 'XYZ789', 2021, 'Blue', 30000, 'HATCHBACK', 2, 2);
 INSERT INTO cars (id, serial, car_year, color, mileage, type, model_id, manufacturer_id) VALUES (3, 'BMW123', 2019, 'Black', 40000, 'SUV', 3, 3);
 INSERT INTO cars (id, serial, car_year, color, mileage, type, model_id, manufacturer_id) VALUES (4, 'AUDI456', 2022, 'White', 20000, 'SEDAN', 4, 4);
+
+
+ ALTER TABLE manufacturers ALTER COLUMN id RESTART WITH 5;
+ ALTER TABLE models ALTER COLUMN id RESTART WITH 5;
+ ALTER TABLE cars ALTER COLUMN id RESTART WITH 5;
+
+

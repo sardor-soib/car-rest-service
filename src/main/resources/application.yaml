@@ -48,7 +48,6 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: "https://${auth0.domain}/"
-
 logging:
   level:
     root: INFO
@@ -69,5 +68,13 @@ server:
 
 auth0:
   domain: "dev-ruik4gzrk5x137ze.eu.auth0.com"
+  jwks-url: "https://${auth0.domain}/.well-known/jwks.json"
   audience: "https://localhost:8080/"
+
+proxy:
+  host: 10.160.11.51   # optional
+  port: 3128   # optional
+  user: sfozilov  # optional
+  pass: Mobiuz_21092025!   # optional
+
 

@@ -7,13 +7,15 @@ import ua.foxminded.car_rest_service.rest.dto.ManufacturerDTO;
 
 public interface ManufacturerManager {
 
+    boolean exists(String name);
+
     ManufacturerDTO createManufacturer(@NotNull ManufacturerDTO manufacturerDTO);
 
     ManufacturerDTO findByName(@NotNull String name);
 
     Page<ManufacturerDTO> findAll(@NotNull Pageable pageable);
 
-    ManufacturerDTO updateManufacturer(@NotNull ManufacturerDTO manufacturerDTO);
+    ManufacturerDTO updateManufacturer(@NotNull String name, @NotNull ManufacturerDTO manufacturerDTO);
 
     void deleteByName(@NotNull String name);
 }

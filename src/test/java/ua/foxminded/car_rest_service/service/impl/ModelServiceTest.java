@@ -73,7 +73,7 @@ class ModelServiceTest {
     @Test
     void findByName_whenModelExists_shouldReturnDTO() {
         // Given
-        when(modelRepository.findByManufacturerNameAndName(manufacturerName, modelName)).thenReturn(Optional.of(model));
+        when(modelRepository.findByManufacturerNameAndNameIgnoreCase(manufacturerName, modelName)).thenReturn(Optional.of(model));
         when(modelMapper.toDTO(model)).thenReturn(modelDTO);
 
         // When
@@ -87,7 +87,7 @@ class ModelServiceTest {
     @Test
     void findByName_whenModelDoesNotExist_shouldReturnEmptyDTO() {
         // Given
-        when(modelRepository.findByManufacturerNameAndName(anyString(), anyString())).thenReturn(Optional.empty());
+        when(modelRepository.findByManufacturerNameAndNameIgnoreCase(anyString(), anyString())).thenReturn(Optional.empty());
 
         // When
         ModelDTO found = modelService.findByName("Unknown", "Model");
@@ -105,7 +105,7 @@ class ModelServiceTest {
         List<Model> models = Collections.singletonList(model);
         Page<Model> modelPage = new PageImpl<>(models, pageable, 1);
 
-        when(modelRepository.findByManufacturerName(manufacturerName, pageable)).thenReturn(modelPage);
+        when(modelRepository.findByManufacturerNameIgnoreCase(manufacturerName, pageable)).thenReturn(modelPage);
         when(modelMapper.toDTO(model)).thenReturn(modelDTO);
 
         // When
@@ -115,13 +115,13 @@ class ModelServiceTest {
         assertThat(resultPage).isNotNull();
         assertThat(resultPage.getTotalElements()).isEqualTo(1);
         assertThat(resultPage.getContent().get(0).name()).isEqualTo(modelName);
-        verify(modelRepository, times(1)).findByManufacturerName(manufacturerName, pageable);
+        verify(modelRepository, times(1)).findByManufacturerNameIgnoreCase(manufacturerName, pageable);
     }
 
     @Test
     void updateModel_whenModelExists_shouldUpdateAndReturnDTO() {
         // Given
-        when(modelRepository.existsByManufacturerNameAndName(manufacturerName, modelName)).thenReturn(true);
+        when(modelRepository.existsByManufacturerNameAndNameIgnoreCase(manufacturerName, modelName)).thenReturn(true);
         when(modelMapper.toEntity(any(ModelDTO.class))).thenReturn(model);
         when(modelRepository.save(any(Model.class))).thenReturn(model);
         when(modelMapper.toDTO(any(Model.class))).thenReturn(modelDTO);
@@ -138,7 +138,7 @@ class ModelServiceTest {
     @Test
     void updateModel_whenModelDoesNotExist_shouldThrowResourceNotFoundException() {
         // Given
-        when(modelRepository.existsByManufacturerNameAndName(manufacturerName, modelName)).thenReturn(false);
+        when(modelRepository.existsByManufacturerNameAndNameIgnoreCase(manufacturerName, modelName)).thenReturn(false);
 
         // When & Then
         assertThrows(ResourceNotFoundException.class, () -> {
@@ -151,27 +151,27 @@ class ModelServiceTest {
     @Test
     void deleteByName_whenModelExists_shouldDeleteModel() {
         // Given
-        when(modelRepository.findByManufacturerNameAndName(manufacturerName, modelName)).thenReturn(Optional.of(model));
+        when(modelRepository.findByManufacturerNameAndNameIgnoreCase(manufacturerName, modelName)).thenReturn(Optional.of(model));
         doNothing().when(modelRepository).delete(model);
 
         // When
         modelService.deleteByName(manufacturerName, modelName);
 
         // Then
-        verify(modelRepository, times(1)).findByManufacturerNameAndName(manufacturerName, modelName);
+        verify(modelRepository, times(1)).findByManufacturerNameAndNameIgnoreCase(manufacturerName, modelName);
         verify(modelRepository, times(1)).delete(model);
     }
 
     @Test
     void deleteByName_whenModelDoesNotExist_shouldDoNothing() {
         // Given
-        when(modelRepository.findByManufacturerNameAndName(manufacturerName, modelName)).thenReturn(Optional.empty());
+        when(modelRepository.findByManufacturerNameAndNameIgnoreCase(manufacturerName, modelName)).thenReturn(Optional.empty());
 
         // When
         modelService.deleteByName(manufacturerName, modelName);
 
         // Then
-        verify(modelRepository, times(1)).findByManufacturerNameAndName(manufacturerName, modelName);
+        verify(modelRepository, times(1)).findByManufacturerNameAndNameIgnoreCase(manufacturerName, modelName);
         verify(modelRepository, never()).delete(any());
     }
 }

@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ua.foxminded.car_rest_service.repository.CarRepository;
@@ -69,6 +70,9 @@ public class CarService implements CarManager {
     @Override
     public void deleteById(@NotNull Long id) {
         log.info("Deleting car by id: {}", id);
-        carRepository.findById(id).ifPresent(carRepository::delete);
+        Car car = carRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Car not found with id: " + id));
+        carRepository.delete(car);
+        log.debug("Car with id {} was successfully deleted", id);
     }
 }

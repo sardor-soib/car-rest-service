@@ -35,7 +35,7 @@ public class ManufacturerController {
 
     @PutMapping("/{manufacturer}")
     public ManufacturerDTO updateManufacturer(@PathVariable String manufacturer, @RequestBody ManufacturerDTO manufacturerDTO) {
-        return manufacturerManager.updateManufacturer(manufacturerDTO);
+        return manufacturerManager.updateManufacturer(manufacturer, manufacturerDTO);
     }
 
     @DeleteMapping("/{manufacturer}")

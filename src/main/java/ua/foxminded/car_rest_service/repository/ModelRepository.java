@@ -11,12 +11,12 @@ import java.util.Optional;
 @Repository
 public interface ModelRepository extends JpaRepository<Model, Long> {
 
-    Page<Model> findByManufacturerName(String manufacturerName, Pageable pageable);
+    Page<Model> findByManufacturerNameIgnoreCase(String manufacturerName, Pageable pageable);
 
-    Optional<Model> findByManufacturerNameAndName(String manufacturerName, String name);
+    Optional<Model> findByManufacturerNameAndNameIgnoreCase(String manufacturerName, String name);
 
-    void deleteByManufacturerNameAndName(String manufacturerName, String name);
+    void deleteByManufacturerNameAndNameIgnoreCase(String manufacturerName, String name);
 
-    boolean existsByManufacturerNameAndName(String manufacturerName, String name);
+    boolean existsByManufacturerNameAndNameIgnoreCase(String manufacturerName, String name);
 
 }
