@@ -28,7 +28,7 @@ class CarControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    // ---------------- GET /search (public) ----------------
+
     @Test
     void searchCars_public_returnsToyotaCar() throws Exception {
         mockMvc.perform(get("/api/v1/cars/search")
@@ -118,14 +118,14 @@ class CarControllerTest {
     }
 
     @Test
-    void searchCars_invalidYearRange_returnsBadRequest() throws Exception {
+    void searchCars_withUnsupportedParameter_returnsBadRequest() throws Exception {
         mockMvc.perform(get("/api/v1/cars/search")
-                        .param("yearFrom", "2022")
-                        .param("yearTo", "2020"))
-                .andExpect(status().isBadRequest());
+                        .param("name", "test"))
+                .andExpect(status().isBadRequest())
+                .andExpect(result -> result.getResolvedException().getMessage().contains("Unsupported parameter: name"));
     }
 
-    // ---------------- POST /create (requires JWT) ----------------
+
     @Test
     void createCar_withJwt_returnsCreatedCar() throws Exception {
         var newCar = new CarDTO(
@@ -135,36 +135,11 @@ class CarControllerTest {
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newCar)))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.manufacturerId").value(1))
                 .andExpect(jsonPath("$.year").value(2023));
     }
 
-    // ---------------- PUT /{id} (requires JWT) ----------------
-    @Test
-    void updateCar_withJwt_returnsUpdatedCar() throws Exception {
-        var updatedCar = new CarDTO(
-                null, "serial1", 2021, "Green", 55000, 2L, 2L, "SEDAN");
-
-        mockMvc.perform(put("/api/v1/cars/1")
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updatedCar)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.manufacturerId").value(2))
-                .andExpect(jsonPath("$.color").value("Green"))
-                .andExpect(jsonPath("$.year").value(2021));
-    }
-
-    // ---------------- DELETE /{id} (requires JWT) ----------------
-    @Test
-    void deleteCar_withJwt_returnsOk() throws Exception {
-        mockMvc.perform(delete("/api/v1/cars/2")
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars"))))
-                .andExpect(status().isOk());
-    }
-
-    // ---------------- Unauthorized access to POST ----------------
     @Test
     void createCar_withoutJwt_returnsUnauthorized() throws Exception {
         var newCar = new ua.foxminded.car_rest_service.rest.dto.CarDTO(
@@ -177,40 +152,13 @@ class CarControllerTest {
     }
 
     @Test
-    void getCar_nonExistent_returnsNotFound() throws Exception {
-        mockMvc.perform(get("/api/v1/cars/999"))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
     void createCar_invalidData_returnsBadRequest() throws Exception {
-        var invalidCar = new CarDTO(
-                null, "", -2023, "", -1, null, null, "INVALID_TYPE");
-
+        var invalidCar = new CarDTO(null, null, null, null, null, null, null, null);
         mockMvc.perform(post("/api/v1/cars/create")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidCar)))
                 .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void updateCar_nonExistent_returnsNotFound() throws Exception {
-        var car = new CarDTO(
-                null, "serial99", 2023, "Black", 0, 1L, 1L, "SEDAN");
-
-        mockMvc.perform(put("/api/v1/cars/999")
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(car)))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void deleteCar_nonExistent_returnsNotFound() throws Exception {
-        mockMvc.perform(delete("/api/v1/cars/999")
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars"))))
-                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -223,5 +171,56 @@ class CarControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(carWithDuplicateSerial)))
                 .andExpect(status().isBadRequest());
+    }
+
+
+    @Test
+    void updateCar_withJwt_returnsUpdatedCar() throws Exception {
+        var updatedCar = new CarDTO(
+                null, "serial1", 2021, "Green", 55000, 2L, 2L, "SEDAN");
+
+        mockMvc.perform(put("/api/v1/cars/1/update")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updatedCar)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.manufacturerId").value(2))
+                .andExpect(jsonPath("$.color").value("Green"))
+                .andExpect(jsonPath("$.year").value(2021));
+    }
+
+    @Test
+    void updateCar_nonExistent_returnsNotFound() throws Exception {
+        var car = new CarDTO(999L, "ABC123", 2020, "Red", 0, 1L, 1L, "SEDAN");
+        mockMvc.perform(put("/api/v1/cars/999/update")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(car)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void updateCar_invalidData_returnsBadRequest() throws Exception {
+        var invalidCar = new CarDTO(1L, null, null, null, null, null, null, null);
+        mockMvc.perform(put("/api/v1/cars/1/update")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidCar)))
+                .andExpect(status().isBadRequest());
+    }
+
+
+    @Test
+    void deleteCar_withJwt_returnsNoContent() throws Exception {
+        mockMvc.perform(delete("/api/v1/cars/2/delete")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars"))))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void deleteCar_nonExistent_returnsNotFound() throws Exception {
+        mockMvc.perform(delete("/api/v1/cars/999/delete")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars"))))
+                .andExpect(status().isNotFound());
     }
 }

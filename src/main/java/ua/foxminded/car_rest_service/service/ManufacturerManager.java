@@ -8,7 +8,7 @@ import ua.foxminded.car_rest_service.rest.dto.ManufacturerDTO;
 
 public interface ManufacturerManager {
 
-    boolean exists(String name);
+    boolean exists(@NotNull String name);
 
     ManufacturerDTO createManufacturer(@NotNull @Valid ManufacturerDTO manufacturerDTO);
 

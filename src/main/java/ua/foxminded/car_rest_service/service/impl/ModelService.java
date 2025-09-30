@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 import ua.foxminded.car_rest_service.repository.ModelRepository;
 import ua.foxminded.car_rest_service.repository.entity.Model;
 import ua.foxminded.car_rest_service.rest.dto.ModelDTO;
+import ua.foxminded.car_rest_service.service.ManufacturerManager;
 import ua.foxminded.car_rest_service.service.ModelManager;
 import ua.foxminded.car_rest_service.service.mapper.ModelMapper;
 
@@ -23,18 +24,33 @@ public class ModelService implements ModelManager {
 
     private static final Logger log = LoggerFactory.getLogger(ModelService.class);
 
+    private final ManufacturerManager manufacturerManager;
     private final ModelRepository modelRepository;
     private final ModelMapper modelMapper;
 
     @Autowired
-    public ModelService(ModelRepository modelRepository, ModelMapper modelMapper) {
+    public ModelService(ManufacturerManager manufacturerManager, ModelRepository modelRepository, ModelMapper modelMapper) {
+        this.manufacturerManager = manufacturerManager;
         this.modelRepository = modelRepository;
         this.modelMapper = modelMapper;
     }
 
     @Override
+    public boolean exists(@NotNull String manufacturer, @NotNull String name) {
+        log.info("Checking if model with name '{}' exists for manufacturer '{}'", name, manufacturer);
+        return modelRepository.existsByManufacturerNameAndNameIgnoreCase(manufacturer, name);
+    }
+
+    @Override
     public ModelDTO createModel(@NotNull String manufacturer, @NotNull ModelDTO modelDTO) {
         log.info("Creating model: {}", modelDTO);
+        if (!manufacturerManager.exists(manufacturer)) {
+            throw new ResourceNotFoundException("Manufacturer with name " + manufacturer + " not found");
+        }
+        if (exists(manufacturer, modelDTO.name())) {
+            throw new IllegalArgumentException(String
+                    .format("Model with name %s already exists for manufacturer %s", modelDTO.name(), manufacturer));
+        }
         Model model = modelMapper.toEntity(modelDTO);
         return modelMapper.toDTO(modelRepository.save(model));
     }

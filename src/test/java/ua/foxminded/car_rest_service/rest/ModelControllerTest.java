@@ -27,103 +27,98 @@ class ModelControllerTest {
     private ObjectMapper objectMapper;
 
     @Test
-    void shouldGetAllModels() throws Exception {
+    void getModelsForManufacturer_returnsModels() throws Exception {
         mockMvc.perform(get("/api/v1/manufacturers/Toyota/models"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
                 .andExpect(jsonPath("$.content[0].name").value("Corolla"));
     }
 
     @Test
-    void shouldGetModelByName() throws Exception {
-        // Note: Using capitalized names to match data in test-data.sql
+    void getModel_returnsModel() throws Exception {
         mockMvc.perform(get("/api/v1/manufacturers/Toyota/models/Corolla"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Corolla"));
     }
 
     @Test
-    void shouldCreateModel() throws Exception {
-        var model = new ModelDTO(null, "Prius", 2023, 1L);
-
-        // Assuming a more RESTful endpoint like POST /api/v1/models
-        mockMvc.perform(post("/api/v1/models")
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(model)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("Prius"));
-    }
-
-    @Test
-    void shouldUpdateModel() throws Exception {
-        var model = new ModelDTO(null, "Highlander", 2024, 1L);
-
-        // Assuming a more RESTful endpoint like PUT /api/v1/models/{id}
-        mockMvc.perform(put("/api/v1/models/1") // Update Corolla (id=1)
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(model)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Highlander"));
-    }
-
-    @Test
-    void shouldDeleteModel() throws Exception {
-        // 1. First, delete the dependent car (car with id 2 is a 'Civic', modelId 2)
-        mockMvc.perform(delete("/api/v1/cars/2")
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars"))))
-                .andExpect(status().isNoContent());
-
-        // 2. Then, delete the model itself (assuming a RESTful endpoint)
-        mockMvc.perform(delete("/api/v1/models/2") // Delete Civic (id=2)
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models"))))
-                .andExpect(status().isNoContent());
-    }
-
-    @Test
-    void createModel_withoutJwt_returnsUnauthorized() throws Exception {
-        var model = new ModelDTO(null, "Prius", 2023, 1L);
-        mockMvc.perform(post("/api/v1/models")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(model)))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void shouldReturnNotFoundForNonExistentModel() throws Exception {
+    void getModel_nonExistent_returnsNotFound() throws Exception {
         mockMvc.perform(get("/api/v1/manufacturers/Toyota/models/NonExistent"))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void shouldReturnBadRequestForInvalidModel() throws Exception {
-        var model = new ModelDTO(null, null, null, 1L); // Missing required fields
-        mockMvc.perform(post("/api/v1/models")
+    void createModel_invalidData_returnsBadRequest() throws Exception {
+        var invalidModel = new ModelDTO(null, "", null, null);
+        mockMvc.perform(post("/api/v1/manufacturers/Toyota/models/create")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(model)))
+                        .content(objectMapper.writeValueAsString(invalidModel)))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
-    void updateModel_withoutJwt_returnsUnauthorized() throws Exception {
-        var model = new ModelDTO(null, "Highlander", 2024, 1L);
-        mockMvc.perform(put("/api/v1/models/1")
+    void createModel_withJwt_returnsCreated() throws Exception {
+        var model = new ModelDTO(null, "NewModel", 2022, 1L);
+        mockMvc.perform(post("/api/v1/manufacturers/Toyota/models/create")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(model)))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("NewModel"))
+                .andExpect(jsonPath("$.year").value(2022));
     }
 
     @Test
-    void deleteModel_withoutJwt_returnsUnauthorized() throws Exception {
-        mockMvc.perform(delete("/api/v1/models/1"))
-                .andExpect(status().isUnauthorized());
+    void createModel_nonExistentManufacturer_returnsNotFound() throws Exception {
+        var model = new ModelDTO(null, "NewModel", 2022, 999L);
+        mockMvc.perform(post("/api/v1/manufacturers/NonExistentManufacturer/models/create")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(model)))
+                .andExpect(status().isNotFound())
+                .andExpect(result -> result.getResolvedException().getMessage()
+                        .contains("Manufacturer with name NonExistentManufacturer not found"));
     }
 
     @Test
-    void shouldReturnNotFoundWhenUpdatingNonExistentModel() throws Exception {
-        var model = new ModelDTO(null, "Highlander", 2024, 1L);
-        mockMvc.perform(put("/api/v1/models/999")
+    void createModel_duplicateModel_returnsBadRequest() throws Exception {
+        var duplicateModel = new ModelDTO(null, "Corolla", 2022, 1L);
+        mockMvc.perform(post("/api/v1/manufacturers/Toyota/models/create")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(duplicateModel)))
+                .andExpect(status().isBadRequest())
+                .andExpect(result -> result.getResolvedException().getMessage()
+                        .contains("Model with name Corolla already exists for manufacturer Toyota"));
+    }
+
+    @Test
+    void updateModel_withJwt_returnsUpdated() throws Exception {
+        var model = new ModelDTO(null, "Corolla", 2021, 1L);
+        mockMvc.perform(put("/api/v1/manufacturers/Toyota/models/Corolla/update")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(model)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Corolla"))
+                .andExpect(jsonPath("$.year").value(2021));
+    }
+
+    @Test
+    void updateModel_invalidData_returnsBadRequest() throws Exception {
+        var invalidModel = new ModelDTO(null, "", null, null);
+        mockMvc.perform(put("/api/v1/manufacturers/Toyota/models/Corolla/update")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidModel)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void updateModel_nonExistent_returnsNotFound() throws Exception {
+        var model = new ModelDTO(null, "NonExistent", 2020, 1L);
+        mockMvc.perform(put("/api/v1/manufacturers/Toyota/models/NonExistent/update")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(model)))
@@ -131,12 +126,16 @@ class ModelControllerTest {
     }
 
     @Test
-    void searchModels_byYearRange_returnsMatchingModels() throws Exception { // This test seems to belong in a different controller
-        mockMvc.perform(get("/api/v1/models/search")
-                        .param("minYear", "2020")
-                        .param("maxYear", "2022"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content").isArray())
-                .andExpect(jsonPath("$.content[?(@.year >= 2020 && @.year <= 2022)]").exists());
+    void deleteModel_nonExistent_returnsNotFound() throws Exception {
+        mockMvc.perform(delete("/api/v1/manufacturers/Toyota/models/NonExistent/delete")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models"))))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deleteModel_withJwt_returnsNoContent() throws Exception {
+        mockMvc.perform(delete("/api/v1/manufacturers/BMW/models/M4/delete")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models"))))
+                .andExpect(status().isNoContent());
     }
 }

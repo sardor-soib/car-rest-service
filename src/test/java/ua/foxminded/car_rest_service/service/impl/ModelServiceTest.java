@@ -85,17 +85,14 @@ class ModelServiceTest {
     }
 
     @Test
-    void findByName_whenModelDoesNotExist_shouldReturnEmptyDTO() {
+    void findByName_whenModelDoesNotExist_shouldThrowResourceNotFoundException() {
         // Given
         when(modelRepository.findByManufacturerNameAndNameIgnoreCase(anyString(), anyString())).thenReturn(Optional.empty());
 
-        // When
-        ModelDTO found = modelService.findByName("Unknown", "Model");
-
-        // Then
-        assertThat(found).isNotNull();
-        assertThat(found.id()).isNull();
-        assertThat(found.name()).isNull();
+        // When & Then
+        assertThrows(ResourceNotFoundException.class, () -> {
+            modelService.findByName("Unknown", "Model");
+        });
     }
 
     @Test
@@ -163,14 +160,14 @@ class ModelServiceTest {
     }
 
     @Test
-    void deleteByName_whenModelDoesNotExist_shouldDoNothing() {
+    void deleteByName_whenModelDoesNotExist_shouldThrowResourceNotFoundException() {
         // Given
         when(modelRepository.findByManufacturerNameAndNameIgnoreCase(manufacturerName, modelName)).thenReturn(Optional.empty());
 
-        // When
-        modelService.deleteByName(manufacturerName, modelName);
-
-        // Then
+        // When & Then
+        assertThrows(ResourceNotFoundException.class, () -> {
+            modelService.deleteByName(manufacturerName, modelName);
+        });
         verify(modelRepository, times(1)).findByManufacturerNameAndNameIgnoreCase(manufacturerName, modelName);
         verify(modelRepository, never()).delete(any());
     }

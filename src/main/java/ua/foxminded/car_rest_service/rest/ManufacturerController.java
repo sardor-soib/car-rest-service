@@ -33,7 +33,7 @@ public class ManufacturerController {
     }
 
     @PostMapping()
-    @ResponseStatus(HttpStatus.CREATED) // 201 for successful creation
+    @ResponseStatus(HttpStatus.CREATED)
     public ManufacturerDTO createManufacturer(@RequestBody @Valid ManufacturerDTO manufacturerDTO) {
         return manufacturerManager.createManufacturer(manufacturerDTO);
     }

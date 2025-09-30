@@ -1,9 +1,6 @@
 package ua.foxminded.car_rest_service.rest.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PastOrPresent;
-import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.*;
 
 public record CarDTO(
         Long id,
@@ -12,7 +9,8 @@ public record CarDTO(
         String serial,
 
         @NotNull(message = "Year cannot be null")
-        @PastOrPresent(message = "Year cannot be in the future")
+        @Min(value = 1886, message = "Year must be no earlier than 1886")
+        @Max(value = 2100, message = "Year must be realistic")
         Integer year,
 
         @NotBlank(message = "Color cannot be empty")

@@ -72,9 +72,7 @@ auth0:
   audience: "https://localhost:8080/"
 
 proxy:
-  host: 10.160.11.51   # optional
-  port: 3128   # optional
-  user: sfozilov  # optional
-  pass: Mobiuz_21092025!   # optional
-
-
+  host: ${PROXY_HOST:}
+  port: ${PROXY_PORT:}
+  user: ${PROXY_USER:}
+  pass: ${PROXY_PASS:}

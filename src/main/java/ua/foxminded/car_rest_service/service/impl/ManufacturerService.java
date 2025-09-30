@@ -70,11 +70,9 @@ public class ManufacturerService implements ManufacturerManager {
     public ManufacturerDTO updateManufacturer(@NotNull String name, @NotNull @Valid ManufacturerDTO manufacturerDTO) {
         log.info("Updating manufacturer: {}", manufacturerDTO);
 
-        // Find the existing entity to update
         Manufacturer existingManufacturer = manufacturerRepository.findByNameIgnoreCase(name)
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Manufacturer with name %s not found", name)));
 
-        // Update its properties from the DTO
         existingManufacturer.setName(manufacturerDTO.name());
         existingManufacturer.setCountry(manufacturerDTO.country());
 
@@ -85,7 +83,7 @@ public class ManufacturerService implements ManufacturerManager {
     public void deleteByName(@NotNull String manufacturer) {
         log.info("Deleting manufacturer by name: {}", manufacturer);
         if (!exists(manufacturer)) {
-            throw new ResourceNotFoundException("Manufacturer with name '" + manufacturer + "' not found");
+            throw new ResourceNotFoundException(String.format("Manufacturer with name %s not found", manufacturer));
         }
         manufacturerRepository.deleteByNameIgnoreCase(manufacturer);
         log.info("Manufacturer '{}' was successfully deleted", manufacturer);

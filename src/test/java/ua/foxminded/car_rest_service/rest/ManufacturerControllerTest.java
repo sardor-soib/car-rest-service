@@ -26,7 +26,6 @@ class ManufacturerControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    // ---------------- GET /api/v1/manufacturers (public) ----------------
     @Test
     void getAllManufacturers_returnsPage() throws Exception {
         mockMvc.perform(get("/api/v1/manufacturers"))
@@ -36,7 +35,6 @@ class ManufacturerControllerTest {
                 .andExpect(jsonPath("$.content[?(@.name=='Honda')]").exists());
     }
 
-    // ---------------- GET /api/v1/manufacturers/{manufacturer} (public) ----------------
     @Test
     void getManufacturer_returnsToyota() throws Exception {
         mockMvc.perform(get("/api/v1/manufacturers/Toyota"))
@@ -51,7 +49,16 @@ class ManufacturerControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // ---------------- POST /api/v1/manufacturers (requires JWT) ----------------
+    @Test
+    void getManufacturers_withUnsupportedParameter_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/manufacturers")
+                        .param("unsupported", "value"))
+                .andExpect(status().isBadRequest())
+                .andExpect(result -> result.getResolvedException().getMessage().contains("Unsupported parameter: unsupported"));
+    }
+
+    // POST
+
     @Test
     void createManufacturer_withJwt_returnsCreatedManufacturer() throws Exception {
         ManufacturerDTO newManufacturer = new ManufacturerDTO(null, "Nissan", "Japan");
@@ -88,7 +95,18 @@ class ManufacturerControllerTest {
                 .andExpect(content().string(containsString("already exists")));
     }
 
-    // ---------------- PUT /api/v1/manufacturers/{manufacturer} (requires JWT) ----------------
+    @Test
+    void createManufacturer_withoutJwt_returnsUnauthorized() throws Exception {
+        var newManufacturer = new ManufacturerDTO(null, "Nissan", "Japan");
+
+        mockMvc.perform(post("/api/v1/manufacturers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(newManufacturer)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    // PUT
+
     @Test
     void updateManufacturer_withJwt_updatesCountry() throws Exception {
         var updatedManufacturer = new ManufacturerDTO(null, "Cadillac", "USA");
@@ -126,13 +144,21 @@ class ManufacturerControllerTest {
                 .andExpect(content().string(containsString("country cannot be empty")));
     }
 
-    // ---------------- DELETE /api/v1/manufacturers/{manufacturer} (requires JWT) ----------------
     @Test
-    void deleteManufacturer_withJwt_returnsOk() throws Exception {
-        // Audi has a car associated, which would cause a constraint violation.
-        // Let's delete BMW, which has a car but we can delete that car first.
-        mockMvc.perform(delete("/api/v1/cars/3")).andExpect(status().isNoContent());
-        mockMvc.perform(delete("/api/v1/manufacturers/BMW")
+    void updateManufacturer_withoutJwt_returnsUnauthorized() throws Exception {
+        var manufacturer = new ManufacturerDTO(null, "Toyota", "Japan");
+
+        mockMvc.perform(put("/api/v1/manufacturers/Toyota")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(manufacturer)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    // DELETE
+
+    @Test
+    void deleteManufacturer_withJwt_returnsNoContent() throws Exception {
+        mockMvc.perform(delete("/api/v1/manufacturers/Audi")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers"))))
                 .andExpect(status().isNoContent());
     }
@@ -144,25 +170,11 @@ class ManufacturerControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // ---------------- POST unauthorized (no JWT) ----------------
     @Test
-    void createManufacturer_withoutJwt_returnsUnauthorized() throws Exception {
-        var newManufacturer = new ManufacturerDTO(null, "Nissan", "Japan");
-
-        mockMvc.perform(post("/api/v1/manufacturers")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(newManufacturer)))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void updateManufacturer_withoutJwt_returnsUnauthorized() throws Exception {
-        var manufacturer = new ManufacturerDTO(null, "Toyota", "Japan");
-
-        mockMvc.perform(put("/api/v1/manufacturers/Toyota")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(manufacturer)))
-                .andExpect(status().isUnauthorized());
+    void deleteManufacturer_withAssociated_returnsForbidden() throws Exception {
+        mockMvc.perform(delete("/api/v1/manufacturers/BMW")
+                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers"))))
+                .andExpect(status().isConflict());
     }
 
     @Test

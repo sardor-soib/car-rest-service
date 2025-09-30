@@ -35,6 +35,18 @@ public class CarService implements CarManager {
     }
 
     @Override
+    public boolean exists(@NotNull Long id) {
+        log.info("Checking if car with id {} exists", id);
+        return carRepository.existsById(id);
+    }
+
+    @Override
+    public boolean exists(@NotNull String serial) {
+        log.info("Checking if car with serial {} exists", serial);
+        return carRepository.existsBySerial(serial);
+    }
+
+    @Override
     public Page<CarDTO> searchCars(String manufacturer, String model, Integer minYear, Integer maxYear, String type, Pageable pageable) {
         log.info("Searching cars for manufacturer: {}, model: {}, minYear: {}, maxYear: {}, type: {}, pageRequest: {}",
                 manufacturer, model, minYear, maxYear, type, pageable);
@@ -50,12 +62,19 @@ public class CarService implements CarManager {
             }
         }
 
-        return carMapper.toDTOPage(carRepository.findByFilters(manufacturer, model, minYear, maxYear, carType, pageable));
+        Page<CarDTO> result = carMapper.toDTOPage(carRepository.findByFilters(manufacturer, model, minYear, maxYear, carType, pageable));
+        if (result.isEmpty()) {
+            throw new ResourceNotFoundException("No cars found for the given filters");
+        }
+        return result;
     }
 
     @Override
     public CarDTO createCar(@NotNull CarDTO carDTO) {
         log.info("Creating car: {}", carDTO);
+        if (exists(carDTO.serial())) {
+            throw new IllegalArgumentException(String.format("Car with serial %s already exists", carDTO.serial()));
+        }
         Car car = carMapper.toEntity(carDTO);
         return carMapper.toDTO(carRepository.save(car));
     }
@@ -63,7 +82,10 @@ public class CarService implements CarManager {
     @Override
     public CarDTO updateCar(@NotNull Long id, @NotNull CarDTO carDto) {
         log.info("Updating car with id: {}", id);
-        carRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Car not found"));
+
+        if (!exists(id)) {
+            throw new ResourceNotFoundException(String.format("Car with id %d not found", id));
+        }
         Car carToUpdate = carMapper.toEntity(carDto);
         carToUpdate.setId(id);
         return carMapper.toDTO(carRepository.save(carToUpdate));
@@ -72,9 +94,10 @@ public class CarService implements CarManager {
     @Override
     public void deleteById(@NotNull Long id) {
         log.info("Deleting car by id: {}", id);
-        Car car = carRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Car not found with id: " + id));
-        carRepository.delete(car);
+        if (!exists(id)) {
+            throw new ResourceNotFoundException(String.format("Car with id %d not found", id));
+        }
+        carRepository.deleteById(id);
         log.debug("Car with id {} was successfully deleted", id);
     }
 }
