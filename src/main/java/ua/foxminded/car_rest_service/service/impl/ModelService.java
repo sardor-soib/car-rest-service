@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import ua.foxminded.car_rest_service.repository.ModelRepository;
 import ua.foxminded.car_rest_service.repository.entity.Model;
@@ -17,6 +18,7 @@ import ua.foxminded.car_rest_service.service.mapper.ModelMapper;
 
 @Service
 @Validated
+@Transactional
 public class ModelService implements ModelManager {
 
     private static final Logger log = LoggerFactory.getLogger(ModelService.class);
@@ -40,23 +42,23 @@ public class ModelService implements ModelManager {
     @Override
     public ModelDTO findByName(@NotNull String manufacturer, @NotNull String name) {
         log.info("Finding model by name: {}", name);
-        return modelRepository.findByManufacturerNameAndNameIgnoreCase(manufacturer, name)
-                .map(modelMapper::toDTO)
-                .orElse(ModelDTO.builder().build());
+        return modelRepository.findByManufacturerNameAndNameIgnoreCase(manufacturer, name).map(modelMapper::toDTO)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        String.format("Model with name '%s' not found for manufacturer '%s'", name, manufacturer)));
     }
 
     @Override
     public Page<ModelDTO> findByManufacturer(@NotNull String manufacturer, @NotNull Pageable pageable) {
         log.info("Finding all models for manufacturer: {}", manufacturer);
-        return modelRepository.findByManufacturerNameIgnoreCase(manufacturer, pageable)
-                .map(modelMapper::toDTO);
+        return modelRepository.findByManufacturerNameIgnoreCase(manufacturer, pageable).map(modelMapper::toDTO);
     }
 
     @Override
     public ModelDTO updateModel(@NotNull String manufacturer, @NotNull ModelDTO modelDTO) {
         log.info("Updating model: {}", modelDTO);
         if (!modelRepository.existsByManufacturerNameAndNameIgnoreCase(manufacturer, modelDTO.name())) {
-            throw new ResourceNotFoundException("Model with name " + modelDTO.name() + " and manufacturer " + manufacturer + " not found");
+            throw new ResourceNotFoundException(
+                    String.format("Model with name %s and manufacturer %s not found", modelDTO.name(), manufacturer));
         }
         return modelMapper.toDTO(modelRepository.save(modelMapper.toEntity(modelDTO)));
     }

@@ -1,5 +1,6 @@
 package ua.foxminded.car_rest_service.service.impl;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import ua.foxminded.car_rest_service.repository.ManufacturerRepository;
 import ua.foxminded.car_rest_service.repository.entity.Manufacturer;
@@ -17,6 +19,7 @@ import ua.foxminded.car_rest_service.service.mapper.ManufacturerMapper;
 
 @Service
 @Validated
+@Transactional
 public class ManufacturerService implements ManufacturerManager {
 
     private static final Logger log = LoggerFactory.getLogger(ManufacturerService.class);
@@ -35,22 +38,13 @@ public class ManufacturerService implements ManufacturerManager {
         return manufacturerRepository.findByNameIgnoreCase(name).isPresent();
     }
 
-    private void validateManufacturerDTO(@NotNull ManufacturerDTO dto, boolean isCreate) {
-        if (dto.name() == null || dto.name().isBlank()) {
-            throw new IllegalArgumentException("Manufacturer name cannot be empty");
-        }
-        if (dto.country() == null || dto.country().isBlank()) {
-            throw new IllegalArgumentException("Manufacturer country cannot be empty");
-        }
-        if (isCreate && exists(dto.name())) {
-            throw new IllegalArgumentException("Manufacturer with name '" + dto.name() + "' already exists");
-        }
-    }
-
     @Override
-    public ManufacturerDTO createManufacturer(@NotNull ManufacturerDTO manufacturerDTO) {
+    public ManufacturerDTO createManufacturer(@NotNull @Valid ManufacturerDTO manufacturerDTO) {
         log.info("Creating manufacturer: {}", manufacturerDTO);
-        validateManufacturerDTO(manufacturerDTO, true);
+        if (exists(manufacturerDTO.name())) {
+            throw new IllegalArgumentException(
+                    String.format("Manufacturer with name '%s' already exists", manufacturerDTO.name()));
+        }
 
         Manufacturer manufacturer = manufacturerMapper.toEntity(manufacturerDTO);
         return manufacturerMapper.toDTO(manufacturerRepository.save(manufacturer));
@@ -73,11 +67,18 @@ public class ManufacturerService implements ManufacturerManager {
     }
 
     @Override
-    public ManufacturerDTO updateManufacturer(@NotNull String name, @NotNull ManufacturerDTO manufacturerDTO) {
+    public ManufacturerDTO updateManufacturer(@NotNull String name, @NotNull @Valid ManufacturerDTO manufacturerDTO) {
         log.info("Updating manufacturer: {}", manufacturerDTO);
-        validateManufacturerDTO(manufacturerDTO, false);
-        Manufacturer manufacturer = manufacturerMapper.toEntity(manufacturerDTO);
-        return manufacturerMapper.toDTO(manufacturerRepository.save(manufacturer));
+
+        // Find the existing entity to update
+        Manufacturer existingManufacturer = manufacturerRepository.findByNameIgnoreCase(name)
+                .orElseThrow(() -> new ResourceNotFoundException(String.format("Manufacturer with name %s not found", name)));
+
+        // Update its properties from the DTO
+        existingManufacturer.setName(manufacturerDTO.name());
+        existingManufacturer.setCountry(manufacturerDTO.country());
+
+        return manufacturerMapper.toDTO(manufacturerRepository.save(existingManufacturer));
     }
 
     @Override

@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import ua.foxminded.car_rest_service.repository.CarRepository;
 import ua.foxminded.car_rest_service.repository.CarType;
@@ -18,6 +19,7 @@ import ua.foxminded.car_rest_service.service.mapper.CarMapper;
 
 @Service
 @Validated
+@Transactional
 public class CarService implements CarManager {
 
     private static final Logger log = LoggerFactory.getLogger(CarService.class);

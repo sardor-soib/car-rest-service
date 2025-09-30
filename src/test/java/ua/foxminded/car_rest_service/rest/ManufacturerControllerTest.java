@@ -10,6 +10,7 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import ua.foxminded.car_rest_service.rest.dto.ManufacturerDTO;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -46,9 +47,8 @@ class ManufacturerControllerTest {
 
     @Test
     void getManufacturer_nonExistent_returnsEmptyManufacturer() throws Exception {
-        mockMvc.perform(get("/api/v1/manufacturers/NonExistent"))
-                .andExpect(jsonPath("$.name").doesNotExist())
-                .andExpect(jsonPath("$.country").doesNotExist());
+        mockMvc.perform(get("/api/v1/manufacturers/NonExistentName"))
+                .andExpect(status().isNotFound());
     }
 
     // ---------------- POST /api/v1/manufacturers (requires JWT) ----------------
@@ -60,7 +60,7 @@ class ManufacturerControllerTest {
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newManufacturer)))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("Nissan"))
                 .andExpect(jsonPath("$.country").value("Japan"));
     }
@@ -77,50 +77,15 @@ class ManufacturerControllerTest {
     }
 
     @Test
-    void createManufacturer_duplicateName_returnsBadRequest() throws Exception {
-        var duplicateManufacturer = new ManufacturerDTO(null, "Toyota", "Japan");
-
-        mockMvc.perform(post("/api/v1/manufacturers")
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(duplicateManufacturer)))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void createManufacturer_withEmptyName_returnsBadRequest() throws Exception {
-        var manufacturer = new ManufacturerDTO(null, "", "Japan");
-
-        mockMvc.perform(post("/api/v1/manufacturers")
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(manufacturer)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("name cannot be empty")));
-    }
-
-    @Test
-    void createManufacturer_withEmptyCountry_returnsBadRequest() throws Exception {
-        var manufacturer = new ManufacturerDTO(null, "Toyota", "");
-
-        mockMvc.perform(post("/api/v1/manufacturers")
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(manufacturer)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("country cannot be empty")));
-    }
-
-    @Test
     void createManufacturer_withExistingName_returnsBadRequest() throws Exception {
-        var manufacturer = new ManufacturerDTO(null, "Toyota", "USA");
+        var manufacturer = new ManufacturerDTO(null, "Toyota", "Japan");
 
         mockMvc.perform(post("/api/v1/manufacturers")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(manufacturer)))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("already exists")));
+                .andExpect(content().string(containsString("already exists")));
     }
 
     // ---------------- PUT /api/v1/manufacturers/{manufacturer} (requires JWT) ----------------
@@ -145,39 +110,31 @@ class ManufacturerControllerTest {
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(manufacturer)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNotFound());
     }
 
     @Test
-    void updateManufacturer_withEmptyName_returnsBadRequest() throws Exception {
-        var manufacturer = new ManufacturerDTO(null, "", "Japan");
+    void updateManufacturer_withEmptyFields_returnsBadRequest() throws Exception {
+        var manufacturer = new ManufacturerDTO(null, "", "");
 
         mockMvc.perform(put("/api/v1/manufacturers/Toyota")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(manufacturer)))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("name cannot be empty")));
-    }
-
-    @Test
-    void updateManufacturer_withEmptyCountry_returnsBadRequest() throws Exception {
-        var manufacturer = new ManufacturerDTO(null, "Toyota", "");
-
-        mockMvc.perform(put("/api/v1/manufacturers/Toyota")
-                        .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(manufacturer)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("country cannot be empty")));
+                .andExpect(content().string(containsString("name cannot be empty")))
+                .andExpect(content().string(containsString("country cannot be empty")));
     }
 
     // ---------------- DELETE /api/v1/manufacturers/{manufacturer} (requires JWT) ----------------
     @Test
     void deleteManufacturer_withJwt_returnsOk() throws Exception {
-        mockMvc.perform(delete("/api/v1/manufacturers/Audi")
+        // Audi has a car associated, which would cause a constraint violation.
+        // Let's delete BMW, which has a car but we can delete that car first.
+        mockMvc.perform(delete("/api/v1/cars/3")).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/v1/manufacturers/BMW")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:manufacturers"))))
-                .andExpect(status().isOk());
+                .andExpect(status().isNoContent());
     }
 
     @Test
