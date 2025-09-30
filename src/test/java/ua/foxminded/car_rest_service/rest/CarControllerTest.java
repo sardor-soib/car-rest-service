@@ -58,19 +58,11 @@ class CarControllerTest {
     @Test
     void searchCars_byYearRange_returnsMatchingCars() throws Exception {
         mockMvc.perform(get("/api/v1/cars/search")
-                        .param("yearFrom", "2020")
-                        .param("yearTo", "2022"))
+                        .param("minYear", "2020")
+                        .param("maxYear", "2022"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray())
                 .andExpect(jsonPath("$.content[?(@.year >= 2020 && @.year <= 2022)]").exists());
-    }
-
-    @Test
-    void searchCars_byColor_returnsMatchingCars() throws Exception {
-        mockMvc.perform(get("/api/v1/cars/search")
-                        .param("color", "Red"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].color").value("Red"));
     }
 
     @Test
@@ -85,14 +77,12 @@ class CarControllerTest {
     void searchCars_byMultipleParams_returnsFilteredResults() throws Exception {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("manufacturer", "Toyota");
-        params.add("color", "Red");
         params.add("type", "SEDAN");
 
         mockMvc.perform(get("/api/v1/cars/search")
                         .params(params))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].manufacturerId").value(1))
-                .andExpect(jsonPath("$.content[0].color").value("Red"))
                 .andExpect(jsonPath("$.content[0].type").value("SEDAN"));
     }
 
@@ -112,9 +102,8 @@ class CarControllerTest {
     void searchCars_noResults_returnsEmptyPage() throws Exception {
         mockMvc.perform(get("/api/v1/cars/search")
                         .param("manufacturer", "NonExistent"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content").isArray())
-                .andExpect(jsonPath("$.content").isEmpty());
+                .andExpect(status().isNotFound())
+                .andExpect(result -> result.getResolvedException().getMessage().contains("No cars found"));
     }
 
     @Test

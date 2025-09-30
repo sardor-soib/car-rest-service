@@ -15,6 +15,7 @@ import ua.foxminded.car_rest_service.repository.ModelRepository;
 import ua.foxminded.car_rest_service.repository.entity.Manufacturer;
 import ua.foxminded.car_rest_service.repository.entity.Model;
 import ua.foxminded.car_rest_service.rest.dto.ModelDTO;
+import ua.foxminded.car_rest_service.service.ManufacturerManager;
 import ua.foxminded.car_rest_service.service.mapper.ModelMapper;
 
 import java.util.Collections;
@@ -34,6 +35,9 @@ class ModelServiceTest {
 
     @Mock
     private ModelMapper modelMapper;
+
+    @Mock
+    private ManufacturerManager manufacturerManager;
 
     @InjectMocks
     private ModelService modelService;
@@ -57,6 +61,7 @@ class ModelServiceTest {
     @Test
     void createModel_shouldSaveAndReturnDTO() {
         // Given
+        when(manufacturerManager.exists(manufacturerName)).thenReturn(true);
         when(modelMapper.toEntity(any(ModelDTO.class))).thenReturn(model);
         when(modelRepository.save(any(Model.class))).thenReturn(model);
         when(modelMapper.toDTO(any(Model.class))).thenReturn(modelDTO);
@@ -67,6 +72,7 @@ class ModelServiceTest {
         // Then
         assertThat(created).isNotNull();
         assertThat(created.name()).isEqualTo(modelName);
+        verify(manufacturerManager, times(1)).exists(manufacturerName);
         verify(modelRepository, times(1)).save(model);
     }
 

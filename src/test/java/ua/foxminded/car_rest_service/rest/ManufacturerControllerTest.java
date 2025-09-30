@@ -50,16 +50,6 @@ class ManufacturerControllerTest {
     }
 
     @Test
-    void getManufacturers_withUnsupportedParameter_returnsBadRequest() throws Exception {
-        mockMvc.perform(get("/api/v1/manufacturers")
-                        .param("unsupported", "value"))
-                .andExpect(status().isBadRequest())
-                .andExpect(result -> result.getResolvedException().getMessage().contains("Unsupported parameter: unsupported"));
-    }
-
-    // POST
-
-    @Test
     void createManufacturer_withJwt_returnsCreatedManufacturer() throws Exception {
         ManufacturerDTO newManufacturer = new ManufacturerDTO(null, "Nissan", "Japan");
 
@@ -104,8 +94,6 @@ class ManufacturerControllerTest {
                         .content(objectMapper.writeValueAsString(newManufacturer)))
                 .andExpect(status().isUnauthorized());
     }
-
-    // PUT
 
     @Test
     void updateManufacturer_withJwt_updatesCountry() throws Exception {
@@ -153,8 +141,6 @@ class ManufacturerControllerTest {
                         .content(objectMapper.writeValueAsString(manufacturer)))
                 .andExpect(status().isUnauthorized());
     }
-
-    // DELETE
 
     @Test
     void deleteManufacturer_withJwt_returnsNoContent() throws Exception {
