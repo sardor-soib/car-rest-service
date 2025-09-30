@@ -1,0 +1,63 @@
+package ua.foxminded.car_rest_service.service.impl;
+
+import jakarta.validation.constraints.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+import ua.foxminded.car_rest_service.repository.CarRepository;
+import ua.foxminded.car_rest_service.repository.CarType;
+import ua.foxminded.car_rest_service.repository.entity.Car;
+import ua.foxminded.car_rest_service.rest.dto.CarDTO;
+import ua.foxminded.car_rest_service.service.CarManager;
+import ua.foxminded.car_rest_service.service.mapper.CarMapper;
+
+@Service
+@Validated
+public class CarService implements CarManager {
+
+    private static final Logger log = LoggerFactory.getLogger(CarService.class);
+
+    private final CarRepository carRepository;
+    private final CarMapper carMapper;
+
+
+    @Autowired
+    public CarService(CarRepository carRepository, CarMapper carMapper) {
+        this.carRepository = carRepository;
+        this.carMapper = carMapper;
+    }
+
+    @Override
+    public Page<CarDTO> searchCars(String manufacturer, String model, Integer minYear, Integer maxYear, String type, Pageable pageable) {
+        log.info("Searching cars for manufacturer: {}, model: {}, minYear: {}, maxYear: {}, type: {}, pageRequest: {}",
+                manufacturer, model, minYear, maxYear, type, pageable);
+
+        return carMapper.toDTOPage(carRepository.findByFilters(manufacturer, model, minYear, maxYear, CarType.valueOf(type), pageable));
+    }
+
+    @Override
+    public CarDTO createCar(@NotNull CarDTO carDTO) {
+        log.info("Creating car: {}", carDTO);
+        Car car = carMapper.toEntity(carDTO);
+        return carMapper.toDTO(carRepository.save(car));
+    }
+
+    @Override
+    public CarDTO updateCar(@NotNull Long id, @NotNull CarDTO carDto) {
+        log.info("Updating car with id: {}", id);
+        carRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Car not found"));
+        Car carToUpdate = carMapper.toEntity(carDto);
+        carToUpdate.setId(id);
+        return carMapper.toDTO(carRepository.save(carToUpdate));
+    }
+
+    @Override
+    public void deleteById(@NotNull Long id) {
+        log.info("Deleting car by id: {}", id);
+        carRepository.findById(id).ifPresent(carRepository::delete);
+    }
+}

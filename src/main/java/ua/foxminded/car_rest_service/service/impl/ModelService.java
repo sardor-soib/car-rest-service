@@ -1,0 +1,69 @@
+package ua.foxminded.car_rest_service.service.impl;
+
+import jakarta.validation.constraints.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+import ua.foxminded.car_rest_service.repository.ModelRepository;
+import ua.foxminded.car_rest_service.repository.entity.Model;
+import ua.foxminded.car_rest_service.rest.dto.ModelDTO;
+import ua.foxminded.car_rest_service.service.ModelManager;
+import ua.foxminded.car_rest_service.service.mapper.ModelMapper;
+
+@Service
+@Validated
+public class ModelService implements ModelManager {
+
+    private static final Logger log = LoggerFactory.getLogger(ModelService.class);
+
+    private final ModelRepository modelRepository;
+    private final ModelMapper modelMapper;
+
+    @Autowired
+    public ModelService(ModelRepository modelRepository, ModelMapper modelMapper) {
+        this.modelRepository = modelRepository;
+        this.modelMapper = modelMapper;
+    }
+
+    @Override
+    public ModelDTO createModel(@NotNull String manufacturer, @NotNull ModelDTO modelDTO) {
+        log.info("Creating model: {}", modelDTO);
+        Model model = modelMapper.toEntity(modelDTO);
+        return modelMapper.toDTO(modelRepository.save(model));
+    }
+
+    @Override
+    public ModelDTO findByName(@NotNull String manufacturer, @NotNull String name) {
+        log.info("Finding model by name: {}", name);
+        return modelRepository.findByManufacturerNameAndName(manufacturer, name)
+                .map(modelMapper::toDTO)
+                .orElse(ModelDTO.builder().build());
+    }
+
+    @Override
+    public Page<ModelDTO> findByManufacturer(@NotNull String manufacturer, @NotNull Pageable pageable) {
+        log.info("Finding all models for manufacturer: {}", manufacturer);
+        return modelRepository.findByManufacturerName(manufacturer, pageable)
+                .map(modelMapper::toDTO);
+    }
+
+    @Override
+    public ModelDTO updateModel(@NotNull String manufacturer, @NotNull ModelDTO modelDTO) {
+        log.info("Updating model: {}", modelDTO);
+        if (!modelRepository.existsByManufacturerNameAndName(manufacturer, modelDTO.name())) {
+            throw new ResourceNotFoundException("Model with name " + modelDTO.name() + " and manufacturer " + manufacturer + " not found");
+        }
+        return modelMapper.toDTO(modelRepository.save(modelMapper.toEntity(modelDTO)));
+    }
+
+    @Override
+    public void deleteByName(@NotNull String manufacturer, @NotNull String name) {
+        log.info("Deleting model by name: {}", name);
+        modelRepository.findByManufacturerNameAndName(manufacturer, name).ifPresent(modelRepository::delete);
+    }
+}
