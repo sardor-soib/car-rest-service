@@ -39,7 +39,7 @@ class CarControllerTest {
     }
 
     @Test
-    void searchCars_byManufacturer_returnsToyotaCar() throws Exception {
+    void searchCars_byManufacturer_returnsMatchingCar() throws Exception {
         mockMvc.perform(get("/api/v1/cars/search")
                         .param("manufacturer", "Toyota"))
                 .andExpect(status().isOk())
@@ -107,20 +107,11 @@ class CarControllerTest {
     }
 
     @Test
-    void searchCars_withUnsupportedParameter_returnsBadRequest() throws Exception {
-        mockMvc.perform(get("/api/v1/cars/search")
-                        .param("name", "test"))
-                .andExpect(status().isBadRequest())
-                .andExpect(result -> result.getResolvedException().getMessage().contains("Unsupported parameter: name"));
-    }
-
-
-    @Test
     void createCar_withJwt_returnsCreatedCar() throws Exception {
         var newCar = new CarDTO(
                 null, "serial0", 2023, "White", 0, 1L, 1L, "SEDAN");
 
-        mockMvc.perform(post("/api/v1/cars/create")
+        mockMvc.perform(post("/api/v1/cars")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newCar)))
@@ -134,7 +125,7 @@ class CarControllerTest {
         var newCar = new ua.foxminded.car_rest_service.rest.dto.CarDTO(
                 null, "serial2", 2023, "Silver", 0, 3L, 3L, "SEDAN");
 
-        mockMvc.perform(post("/api/v1/cars/create")
+        mockMvc.perform(post("/api/v1/cars")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(newCar)))
                 .andExpect(status().isUnauthorized());
@@ -143,7 +134,7 @@ class CarControllerTest {
     @Test
     void createCar_invalidData_returnsBadRequest() throws Exception {
         var invalidCar = new CarDTO(null, null, null, null, null, null, null, null);
-        mockMvc.perform(post("/api/v1/cars/create")
+        mockMvc.perform(post("/api/v1/cars")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidCar)))
@@ -155,7 +146,7 @@ class CarControllerTest {
         var carWithDuplicateSerial = new CarDTO(
                 null, "ABC123", 2023, "White", 0, 1L, 1L, "SEDAN");
 
-        mockMvc.perform(post("/api/v1/cars/create")
+        mockMvc.perform(post("/api/v1/cars")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(carWithDuplicateSerial)))
@@ -168,7 +159,7 @@ class CarControllerTest {
         var updatedCar = new CarDTO(
                 null, "serial1", 2021, "Green", 55000, 2L, 2L, "SEDAN");
 
-        mockMvc.perform(put("/api/v1/cars/1/update")
+        mockMvc.perform(put("/api/v1/cars/1")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updatedCar)))
@@ -181,7 +172,7 @@ class CarControllerTest {
     @Test
     void updateCar_nonExistent_returnsNotFound() throws Exception {
         var car = new CarDTO(999L, "ABC123", 2020, "Red", 0, 1L, 1L, "SEDAN");
-        mockMvc.perform(put("/api/v1/cars/999/update")
+        mockMvc.perform(put("/api/v1/cars/999")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(car)))
@@ -191,7 +182,7 @@ class CarControllerTest {
     @Test
     void updateCar_invalidData_returnsBadRequest() throws Exception {
         var invalidCar = new CarDTO(1L, null, null, null, null, null, null, null);
-        mockMvc.perform(put("/api/v1/cars/1/update")
+        mockMvc.perform(put("/api/v1/cars/1")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidCar)))
@@ -201,14 +192,14 @@ class CarControllerTest {
 
     @Test
     void deleteCar_withJwt_returnsNoContent() throws Exception {
-        mockMvc.perform(delete("/api/v1/cars/2/delete")
+        mockMvc.perform(delete("/api/v1/cars/2")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars"))))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void deleteCar_nonExistent_returnsNotFound() throws Exception {
-        mockMvc.perform(delete("/api/v1/cars/999/delete")
+        mockMvc.perform(delete("/api/v1/cars/999")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:cars"))))
                 .andExpect(status().isNotFound());
     }

@@ -32,18 +32,18 @@ public class ModelController {
         return modelManager.findByName(manufacturer, model);
     }
 
-    @PostMapping("/create")
+    @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
     public ModelDTO createModel(@PathVariable String manufacturer, @Valid @RequestBody ModelDTO modelDTO) {
         return modelManager.createModel(manufacturer, modelDTO);
     }
 
-    @PutMapping("/{model}/update")
+    @PutMapping("/{model}")
     public ModelDTO updateModel(@PathVariable String manufacturer, @PathVariable String model, @Valid @RequestBody ModelDTO modelDTO) {
         return modelManager.updateModel(manufacturer, modelDTO);
     }
 
-    @DeleteMapping("/{model}/delete")
+    @DeleteMapping("/{model}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteModel(@PathVariable String manufacturer, @PathVariable String model) {
         modelManager.deleteByName(manufacturer, model);

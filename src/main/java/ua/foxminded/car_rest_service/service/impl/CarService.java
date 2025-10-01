@@ -17,6 +17,8 @@ import ua.foxminded.car_rest_service.rest.dto.CarDTO;
 import ua.foxminded.car_rest_service.service.CarManager;
 import ua.foxminded.car_rest_service.service.mapper.CarMapper;
 
+import java.util.Set;
+
 @Service
 @Validated
 @Transactional

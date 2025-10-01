@@ -50,7 +50,7 @@ class ModelControllerTest {
     @Test
     void createModel_invalidData_returnsBadRequest() throws Exception {
         var invalidModel = new ModelDTO(null, "", null, null);
-        mockMvc.perform(post("/api/v1/manufacturers/Toyota/models/create")
+        mockMvc.perform(post("/api/v1/manufacturers/Toyota/models")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidModel)))
@@ -60,7 +60,7 @@ class ModelControllerTest {
     @Test
     void createModel_withJwt_returnsCreated() throws Exception {
         var model = new ModelDTO(null, "NewModel", 2022, 1L);
-        mockMvc.perform(post("/api/v1/manufacturers/Toyota/models/create")
+        mockMvc.perform(post("/api/v1/manufacturers/Toyota/models")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(model)))
@@ -72,7 +72,7 @@ class ModelControllerTest {
     @Test
     void createModel_nonExistentManufacturer_returnsNotFound() throws Exception {
         var model = new ModelDTO(null, "NewModel", 2022, 999L);
-        mockMvc.perform(post("/api/v1/manufacturers/NonExistentManufacturer/models/create")
+        mockMvc.perform(post("/api/v1/manufacturers/NonExistentManufacturer/models")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(model)))
@@ -84,7 +84,7 @@ class ModelControllerTest {
     @Test
     void createModel_duplicateModel_returnsBadRequest() throws Exception {
         var duplicateModel = new ModelDTO(null, "Corolla", 2022, 1L);
-        mockMvc.perform(post("/api/v1/manufacturers/Toyota/models/create")
+        mockMvc.perform(post("/api/v1/manufacturers/Toyota/models")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(duplicateModel)))
@@ -96,7 +96,7 @@ class ModelControllerTest {
     @Test
     void updateModel_withJwt_returnsUpdated() throws Exception {
         var model = new ModelDTO(null, "Corolla", 2021, 1L);
-        mockMvc.perform(put("/api/v1/manufacturers/Toyota/models/Corolla/update")
+        mockMvc.perform(put("/api/v1/manufacturers/Toyota/models/Corolla")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(model)))
@@ -108,7 +108,7 @@ class ModelControllerTest {
     @Test
     void updateModel_invalidData_returnsBadRequest() throws Exception {
         var invalidModel = new ModelDTO(null, "", null, null);
-        mockMvc.perform(put("/api/v1/manufacturers/Toyota/models/Corolla/update")
+        mockMvc.perform(put("/api/v1/manufacturers/Toyota/models/Corolla")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidModel)))
@@ -118,7 +118,7 @@ class ModelControllerTest {
     @Test
     void updateModel_nonExistent_returnsNotFound() throws Exception {
         var model = new ModelDTO(null, "NonExistent", 2020, 1L);
-        mockMvc.perform(put("/api/v1/manufacturers/Toyota/models/NonExistent/update")
+        mockMvc.perform(put("/api/v1/manufacturers/Toyota/models/NonExistent")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(model)))
@@ -127,14 +127,14 @@ class ModelControllerTest {
 
     @Test
     void deleteModel_nonExistent_returnsNotFound() throws Exception {
-        mockMvc.perform(delete("/api/v1/manufacturers/Toyota/models/NonExistent/delete")
+        mockMvc.perform(delete("/api/v1/manufacturers/Toyota/models/NonExistent")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models"))))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     void deleteModel_withJwt_returnsNoContent() throws Exception {
-        mockMvc.perform(delete("/api/v1/manufacturers/BMW/models/M4/delete")
+        mockMvc.perform(delete("/api/v1/manufacturers/BMW/models/M4")
                         .with(jwt().jwt(jwt -> jwt.claim("scope", "write:models"))))
                 .andExpect(status().isNoContent());
     }
