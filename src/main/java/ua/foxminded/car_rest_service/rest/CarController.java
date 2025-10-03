@@ -1,13 +1,17 @@
 package ua.foxminded.car_rest_service.rest;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import ua.foxminded.car_rest_service.rest.dto.CarDTO;
 import ua.foxminded.car_rest_service.service.CarManager;
 
 @RestController
+@Validated
 @RequestMapping("/api/v1/cars")
 public class CarController {
 
@@ -30,18 +34,19 @@ public class CarController {
         return carManager.searchCars(manufacturer, model, minYear, maxYear, type, pageable);
     }
 
-
-    @PostMapping("/create")
-    public CarDTO createCar(@RequestBody CarDTO carDto) {
+    @PostMapping()
+    @ResponseStatus(HttpStatus.CREATED)
+    public CarDTO createCar(@Valid @RequestBody CarDTO carDto) {
         return carManager.createCar(carDto);
     }
 
     @PutMapping("/{id}")
-    public CarDTO updateCar(@PathVariable Long id, @RequestBody CarDTO carDto) {
+    public CarDTO updateCar(@PathVariable Long id, @Valid @RequestBody CarDTO carDto) {
         return carManager.updateCar(id, carDto);
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCar(@PathVariable Long id) {
         carManager.deleteById(id);
     }

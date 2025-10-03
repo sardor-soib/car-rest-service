@@ -7,6 +7,8 @@ import ua.foxminded.car_rest_service.rest.dto.ModelDTO;
 
 public interface ModelManager {
 
+    boolean exists(@NotNull String manufacturer, @NotNull String name);
+
     ModelDTO createModel(@NotNull String manufacturer, @NotNull ModelDTO modelDTO);
 
     ModelDTO findByName(@NotNull String manufacturer, @NotNull String name);

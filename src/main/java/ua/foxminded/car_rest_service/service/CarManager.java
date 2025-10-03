@@ -7,7 +7,11 @@ import ua.foxminded.car_rest_service.rest.dto.CarDTO;
 
 public interface CarManager {
 
+    boolean exists(@NotNull Long id);
+
     CarDTO createCar(@NotNull CarDTO carDTO);
+
+    boolean exists(@NotNull String serial);
 
     Page<CarDTO> searchCars(String manufacturer, String model, Integer minYear, Integer maxYear,
                             String type, Pageable pageable);

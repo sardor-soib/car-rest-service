@@ -1,38 +1,14 @@
 package ua.foxminded.car_rest_service.rest.dto;
 
+import jakarta.validation.constraints.NotBlank;
 
 public record ManufacturerDTO(
         Long id,
+
+        @NotBlank(message = "Manufacturer name cannot be empty")
         String name,
+
+        @NotBlank(message = "Manufacturer country cannot be empty")
         String country
 ) {
-
-    public static ManufacturerDTO.Builder builder() {
-        return new ManufacturerDTO.Builder();
-    }
-
-    public static class Builder {
-        private Long id;
-        private String name;
-        private String country;
-
-        public ManufacturerDTO.Builder id(Long id) {
-            this.id = id;
-            return this;
-        }
-
-        public ManufacturerDTO.Builder name(String name) {
-            this.name = name;
-            return this;
-        }
-
-        public ManufacturerDTO.Builder country(String country) {
-            this.country = country;
-            return this;
-        }
-
-        public ManufacturerDTO build() {
-            return new ManufacturerDTO(id, name, country);
-        }
-    }
 }

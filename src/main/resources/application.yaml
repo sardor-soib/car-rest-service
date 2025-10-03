@@ -43,7 +43,11 @@ spring:
     resources:
       cache:
         period: 0
-
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: "https://${auth0.domain}/"
 logging:
   level:
     root: INFO
@@ -59,3 +63,16 @@ logging:
     name: application.log
     max-size: 10MB
     max-history: 5
+server:
+  port: 8080
+
+auth0:
+  domain: "dev-ruik4gzrk5x137ze.eu.auth0.com"
+  jwks-url: "https://${auth0.domain}/.well-known/jwks.json"
+  audience: "https://localhost:8080/"
+
+proxy:
+  host: ${PROXY_HOST:}
+  port: ${PROXY_PORT:}
+  user: ${PROXY_USER:}
+  pass: ${PROXY_PASS:}

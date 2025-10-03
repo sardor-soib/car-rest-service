@@ -17,5 +17,4 @@ public class CarRestServiceApplication {
         ConfigurableEnvironment env = context.getEnvironment();
         log.info("Active profiles: {}", (Object) env.getActiveProfiles());
     }
-
 }
