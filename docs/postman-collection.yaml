@@ -1,0 +1,352 @@
+openapi: 3.0.0
+info:
+  title: Car-DB-API
+  version: 1.0.0
+  description: >-
+    # 🚀 Get started here
+
+
+    This template guides you through CRUD operations (GET, POST, PUT, DELETE),
+    variables, and tests.
+
+
+    ## 🔖 **How to use this template**
+
+
+    #### **Step 1: Send requests**
+
+
+    RESTful APIs allow you to perform CRUD operations using the POST, GET, PUT,
+    and DELETE HTTP methods.
+
+
+    This collection contains each of these
+    [request](https://learning.postman.com/docs/sending-requests/requests/)
+    types. Open each request and click "Send" to see what happens.
+
+
+    #### **Step 2: View responses**
+
+
+    Observe the response tab for status code (200 OK), response time, and size.
+
+
+    #### **Step 3: Send new Body data**
+
+
+    Update or add new data in "Body" in the POST request. Typically, Body data
+    is also used in PUT request.
+
+
+    ```
+
+    {
+        "name": "Add your name in the body"
+    }
+
+     ```
+
+    #### **Step 4: Update the variable**
+
+
+    Variables enable you to store and reuse values in Postman. We have created a
+    [variable](https://learning.postman.com/docs/sending-requests/variables/)
+    called `base_url` with the sample request
+    [https://postman-api-learner.glitch.me](https://postman-api-learner.glitch.me).
+    Replace it with your API endpoint to customize this collection.
+
+
+    #### **Step 5: Add tests in the "Scripts" tab**
+
+
+    Adding tests to your requests can help you confirm that your API is working
+    as expected. You can write test scripts in JavaScript and view the output in
+    the "Test Results" tab.
+
+
+    <img
+    src="https://content.pstmn.io/fa30ea0a-373d-4545-a668-e7b283cca343/aW1hZ2UucG5n"
+    alt="" height="1530" width="2162">
+
+
+    ## 💪 Pro tips
+
+
+    - Use folders to group related requests and organize the collection.
+    
+    - Add more
+    [scripts](https://learning.postman.com/docs/writing-scripts/intro-to-scripts/)
+    to verify if the API works as expected and execute workflows.
+    
+    
+    ## 💡Related templates
+
+
+    [API testing
+    basics](https://go.postman.co/redirect/workspace?type=personal&collectionTemplateId=e9a37a28-055b-49cd-8c7e-97494a21eb54&sourceTemplateId=ddb19591-3097-41cf-82af-c84273e56719)  
+
+    [API
+    documentation](https://go.postman.co/redirect/workspace?type=personal&collectionTemplateId=e9c28f47-1253-44af-a2f3-20dce4da1f18&sourceTemplateId=ddb19591-3097-41cf-82af-c84273e56719)  
+
+    [Authorization
+    methods](https://go.postman.co/redirect/workspace?type=personal&collectionTemplateId=31a9a6ed-4cdf-4ced-984c-d12c9aec1c27&sourceTemplateId=ddb19591-3097-41cf-82af-c84273e56719)
+servers:
+  - url: '{{base_url}}'
+paths:
+  /manufacturers/manufacturer:
+    parameters: [ ]
+    get:
+      summary: Get Manufacturer
+      tags: &ref_0
+        - Manufacturer
+      parameters: [ ]
+      responses: { }
+  /manufacturers:
+    parameters: [ ]
+    get:
+      summary: Get Manufacturers
+      tags: *ref_0
+      parameters: [ ]
+      responses: { }
+    post:
+      summary: Create manufacturer
+      tags: *ref_0
+      parameters: [ ]
+      responses: { }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  nullable: true
+                name:
+                  type: string
+                country:
+                  type: string
+            example:
+              id: null
+              name: Audi
+              country: Germany
+  /manufacturers/Audi:
+    parameters: [ ]
+    put:
+      summary: Update manufacturer
+      tags: *ref_0
+      parameters: [ ]
+      responses: { }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                country:
+                  type: string
+            example:
+              name: Opel
+              country: Germany
+  /manufacturers/Opel:
+    parameters: [ ]
+    delete:
+      summary: Delete manufacturer
+      tags: *ref_0
+      parameters: [ ]
+      responses: { }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { }
+  /manufacturers/manufacturer/models:
+    parameters: [ ]
+    get:
+      summary: Get Models
+      tags: &ref_1
+        - Model
+      parameters: [ ]
+      responses: { }
+    post:
+      summary: Create Model
+      tags: *ref_1
+      parameters: [ ]
+      responses: { }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  nullable: true
+                name:
+                  type: string
+                year:
+                  type: integer
+                manufacturerId:
+                  type: integer
+            example:
+              id: null
+              name: TestModel
+              year: 2025
+              manufacturerId: 1
+  /manufacturers/manufacturer/models/TestModel:
+    parameters: [ ]
+    get:
+      summary: Get Model
+      tags: *ref_1
+      parameters: [ ]
+      responses: { }
+    put:
+      summary: Update model
+      tags: *ref_1
+      parameters:
+        - name: Content-Type
+          in: header
+          required: false
+          example: application/json
+          schema:
+            type: string
+      responses: { }
+  /manufacturers/manufacturer/models/ModelTest:
+    parameters: [ ]
+    delete:
+      summary: Delete model
+      tags: *ref_1
+      parameters: [ ]
+      responses: { }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { }
+  /cars/search:
+    parameters: [ ]
+    get:
+      summary: Search Car
+      tags: &ref_2
+        - Car
+      parameters:
+        - name: manufacturer
+          in: query
+          required: false
+          example: manufacturer
+          schema:
+            type: string
+        - name: model
+          in: query
+          required: false
+          example: model
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          example: other
+          schema:
+            type: string
+        - name: minyear
+          in: query
+          required: false
+          example: '1970'
+          schema:
+            type: integer
+        - name: maxyear
+          in: query
+          required: false
+          example: '2025'
+          schema:
+            type: integer
+      responses: { }
+  /cars:
+    parameters: [ ]
+    post:
+      summary: Create Car
+      tags: *ref_2
+      parameters: [ ]
+      responses: { }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  nullable: true
+                serial:
+                  type: string
+                year:
+                  type: integer
+                color:
+                  type: string
+                mileage:
+                  type: integer
+                modelId:
+                  type: integer
+                manufacturerId:
+                  type: integer
+                type:
+                  type: string
+            example:
+              id: null
+              serial: string
+              year: 2025
+              color: color
+              mileage: 0
+              modelId: 1
+              manufacturerId: 1
+              type: OTHER
+  /cars/2:
+    parameters: [ ]
+    put:
+      summary: Update car
+      tags: *ref_2
+      parameters: [ ]
+      responses: { }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: integer
+                serial:
+                  type: string
+                year:
+                  type: integer
+                color:
+                  type: string
+                mileage:
+                  type: integer
+                modelId:
+                  type: integer
+                manufacturerId:
+                  type: integer
+                type:
+                  type: string
+            example:
+              id: 2
+              serial: Serial
+              year: 2020
+              color: Red
+              mileage: 35000
+              modelId: 1
+              manufacturerId: 1
+              type: SUV
+    delete:
+      summary: Delete car
+      tags: *ref_2
+      parameters: [ ]
+      responses: { }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { }

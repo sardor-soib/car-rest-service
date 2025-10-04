@@ -15,7 +15,7 @@ public interface ModelManager {
 
     Page<ModelDTO> findByManufacturer(@NotNull String manufacturer, @NotNull Pageable pageable);
 
-    ModelDTO updateModel(@NotNull String manufacturer, @NotNull ModelDTO modelDTO);
+    ModelDTO updateModel(@NotNull String manufacturer, @NotNull String model, @NotNull ModelDTO modelDTO);
 
     void deleteByName(@NotNull String manufacturer, @NotNull String name);
 }

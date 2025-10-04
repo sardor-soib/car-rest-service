@@ -76,3 +76,14 @@ proxy:
   port: ${PROXY_PORT:}
   user: ${PROXY_USER:}
   pass: ${PROXY_PASS:}
+
+springdoc:
+  package-to-scan: ua.foxminded.car-rest-service.rest
+  tagsSorting: alpha
+  api-docs:
+    path: /api-docs.yaml
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - url: openapi.yaml
+        name: Car REST Service API v1.0
