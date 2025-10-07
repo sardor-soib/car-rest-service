@@ -84,6 +84,3 @@ springdoc:
     path: /api-docs.yaml
   swagger-ui:
     path: /swagger-ui.html
-    urls:
-      - url: openapi.yaml
-        name: Car REST Service API v1.0
