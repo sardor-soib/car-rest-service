@@ -70,9 +70,9 @@ public class ModelService implements ModelManager {
     }
 
     @Override
-    public ModelDTO updateModel(@NotNull String manufacturer, @NotNull ModelDTO modelDTO) {
+    public ModelDTO updateModel(@NotNull String manufacturer, @NotNull String model, @NotNull ModelDTO modelDTO) {
         log.info("Updating model: {}", modelDTO);
-        if (!modelRepository.existsByManufacturerNameAndNameIgnoreCase(manufacturer, modelDTO.name())) {
+        if (!modelRepository.existsByManufacturerNameAndNameIgnoreCase(manufacturer, model)) {
             throw new ResourceNotFoundException(
                     String.format("Model with name %s and manufacturer %s not found", modelDTO.name(), manufacturer));
         }

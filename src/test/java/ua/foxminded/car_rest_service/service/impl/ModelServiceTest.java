@@ -130,7 +130,7 @@ class ModelServiceTest {
         when(modelMapper.toDTO(any(Model.class))).thenReturn(modelDTO);
 
         // When
-        ModelDTO updated = modelService.updateModel(manufacturerName, modelDTO);
+        ModelDTO updated = modelService.updateModel(manufacturerName, modelName, modelDTO);
 
         // Then
         assertThat(updated).isNotNull();
@@ -145,7 +145,7 @@ class ModelServiceTest {
 
         // When & Then
         assertThrows(ResourceNotFoundException.class, () -> {
-            modelService.updateModel(manufacturerName, modelDTO);
+            modelService.updateModel(manufacturerName, modelName, modelDTO);
         });
 
         verify(modelRepository, never()).save(any());
