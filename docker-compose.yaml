@@ -1,0 +1,37 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:16.0
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345
+      POSTGRES_DB: car_rest_service
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./pg_hba.conf:/var/lib/postgresql/data/pg_hba.conf
+      - ./postgresql.conf:/var/lib/postgresql/data/postgresql.conf
+      - postgres-data:/var/lib/postgresql/data/pgdata
+
+  car-rest-service:
+    image: sardorsoib/car-rest-service
+    container_name: car-rest-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/car_rest_service
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 12345
+    depends_on:
+      - postgres
+    build: .
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:
+  pgadmin-data:
+
+networks:
+  postgres:
+    driver: bridge

@@ -30,6 +30,17 @@ The application will start at http://localhost:8080
 mvn test
 ```
 
+
+### Running with Docker Compose
+
+You can run the application using Docker Compose. This will build the Docker image and start the app on port 8080.
+```sh
+docker compose up --build
+```
+The app will be available at http://localhost:8080
+
+> **Note:** "docker compose up" runs app from the pre-built image. Use "--build" to rebuild the image.
+
 ## Test Data
 
 On first startup, the application automatically loads test data for testing purposes:
